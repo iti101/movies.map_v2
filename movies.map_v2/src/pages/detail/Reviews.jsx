@@ -90,11 +90,7 @@ export default function Reviews({ item }) {
             </Button>
           </div>
         )}
-        {formError && (
-          <p className="ui-status ui-status--error" role="alert">
-            {formError}
-          </p>
-        )}
+        <StatusCopy status="error" error={formError} />
       </div>
 
       <StatusCopy

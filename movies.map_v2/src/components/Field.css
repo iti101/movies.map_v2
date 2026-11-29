@@ -51,9 +51,3 @@
   color: var(--color-text);
   font-size: 0.9rem;
 }
-
-.ui-error {
-  margin: 0;
-  color: var(--color-error);
-  font-size: 0.9rem;
-}

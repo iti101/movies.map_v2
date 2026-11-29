@@ -1,5 +1,6 @@
 import { cn } from '../lib/format.js'
 import Button from './Button.jsx'
+import StatusCopy from './StatusCopy.jsx'
 import './ChipRow.css'
 
 function matchesSelection(selected, item) {
@@ -20,13 +21,13 @@ export default function ChipRow({
   disabled = false,
   loading = false,
   loadingLabel = 'Loading…',
-  messageClassName,
+  messageClassName = 'ui-status',
   children,
 }) {
   const activeFor = isActive ?? ((item) => matchesSelection(selected, item))
 
   if (loading) {
-    return <p className={messageClassName}>{loadingLabel}</p>
+    return <StatusCopy status="loading" loading={loadingLabel} className={messageClassName} />
   }
 
   return (

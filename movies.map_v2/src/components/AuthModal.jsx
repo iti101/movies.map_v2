@@ -3,6 +3,7 @@ import Button from './Button.jsx'
 import Field from './Field.jsx'
 import { fieldClass } from './field-class.js'
 import Modal from './Modal.jsx'
+import StatusCopy from './StatusCopy.jsx'
 import { createAccount, login } from '../API/novi.js'
 import { useSession } from '../context/session-context.js'
 import { useTask } from '../hooks/useTask.js'
@@ -216,11 +217,7 @@ function AuthModal() {
           </>
         )}
 
-        {error && (
-          <p className="ui-error" role="alert">
-            {error}
-          </p>
-        )}
+        <StatusCopy status="error" error={error} className="ui-status--compact" />
 
         <Button
           className="auth-submit"

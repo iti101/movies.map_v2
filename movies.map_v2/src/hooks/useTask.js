@@ -4,7 +4,8 @@ import { useLatestAbort } from './useLatestAbort.js'
 
 /**
  * Imperative async helper: abort the previous run, expose loading/error,
- * and let the caller set success vs empty.
+ * and let the caller set success vs empty. `setError` is for client-side
+ * validation before `run()` (login, reviews).
  */
 export function useTask() {
   const nextSignal = useLatestAbort()
@@ -36,5 +37,5 @@ export function useTask() {
     [nextSignal],
   )
 
-  return { status, error, setStatus, run, reset }
+  return { status, error, setError, setStatus, run, reset }
 }

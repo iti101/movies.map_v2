@@ -30,7 +30,6 @@ export default function SetupPanel({ randomizer }) {
   const genreChips = {
     loading: genresLoading,
     loadingLabel: 'Loading genres…',
-    messageClassName: 'ui-status',
     items: genres,
   }
 

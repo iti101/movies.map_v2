@@ -99,7 +99,6 @@ function SearchSection({ onSeeAll, onSelect }) {
           <ChipRow
             loading={genresLoading}
             loadingLabel="Loading genres…"
-            messageClassName="ui-status"
             items={genres}
             selected={selectedGenre}
             onSelect={(genre) =>

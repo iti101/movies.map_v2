@@ -4,6 +4,7 @@ import { useWatchlist } from '../context/watchlist-context.js'
 import Button from './Button.jsx'
 import Field from './Field.jsx'
 import Modal from './Modal.jsx'
+import StatusCopy from './StatusCopy.jsx'
 
 function WatchlistModal({ isOpen, onClose, item = null, onPicked }) {
   const titleId = useId()
@@ -93,11 +94,7 @@ function WatchlistModal({ isOpen, onClose, item = null, onPicked }) {
             maxLength={60}
             required
           />
-          {error && (
-            <p className="ui-error" role="alert">
-              {error}
-            </p>
-          )}
+          <StatusCopy status="error" error={error} className="ui-status--compact" />
           <div className="modal-actions">
             <Button
               className="modal-cancel"
