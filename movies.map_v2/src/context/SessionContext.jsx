@@ -5,12 +5,29 @@ import { SessionContext } from './session-context.js'
 
 const SIGNED_OUT = { isLoggedIn: false, token: null, user: null }
 
+function canUseAccount(session) {
+  return Boolean(session.isLoggedIn && session.token && session.user?.id != null)
+}
+
 export function SessionProvider({ children }) {
   const [session, setSession] = useState(loadSession)
   const [authOpen, setAuthOpen] = useState(false)
 
   const openAuth = useCallback(() => setAuthOpen(true), [])
   const closeAuth = useCallback(() => setAuthOpen(false), [])
+
+  /** Run `action` when a usable Novi session exists; otherwise open the auth modal. */
+  const requireAuth = useCallback(
+    (action) => {
+      if (canUseAccount(session)) {
+        action?.()
+        return true
+      }
+      setAuthOpen(true)
+      return false
+    },
+    [session],
+  )
 
   const signIn = useCallback((next) => {
     saveSession(next)
@@ -29,10 +46,11 @@ export function SessionProvider({ children }) {
       authOpen,
       openAuth,
       closeAuth,
+      requireAuth,
       signIn,
       signOut,
     }),
-    [session, authOpen, openAuth, closeAuth, signIn, signOut],
+    [session, authOpen, openAuth, closeAuth, requireAuth, signIn, signOut],
   )
 
   return (

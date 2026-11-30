@@ -21,13 +21,12 @@ export default function ChipRow({
   disabled = false,
   loading = false,
   loadingLabel = 'Loading…',
-  messageClassName = 'ui-status',
   children,
 }) {
   const activeFor = isActive ?? ((item) => matchesSelection(selected, item))
 
   if (loading) {
-    return <StatusCopy status="loading" loading={loadingLabel} className={messageClassName} />
+    return <StatusCopy status="loading" loading={loadingLabel} />
   }
 
   return (

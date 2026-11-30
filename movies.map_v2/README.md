@@ -100,7 +100,7 @@ Novi has no per-title review endpoint, so `getReviewsForMedia` loads `/api/revie
 
 Hamburger opens a full-viewport menu (`#main-menu`). **Escape** closes it. Section buttons call `onNavigate` (which closes overlays) then `scrollIntoView` on the next tick.
 
-The **theme** icon always toggles light/dark. The **login** icon opens the Novi auth modal, or logs out. The menu’s **Log-in / Sign-up** item does the same when logged out; **My Watchlist** opens the watchlist overlay.
+The **theme** icon always toggles light/dark. The **login** icon opens the Novi auth modal, or logs out. Signed-in actions (watchlist, add-to-list, write/publish review) go through `requireAuth` on the session: if there is no usable Novi token and user, the auth modal opens instead. The menu’s **Log-in / Sign-up** / **My Watchlist** item calls the same watchlist opener, so logged-out clicks also land on sign-in.
 
 ### Overlays and history
 

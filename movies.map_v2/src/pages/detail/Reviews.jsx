@@ -12,7 +12,7 @@ import { Section } from './bits.jsx'
 
 export default function Reviews({ item }) {
   const fieldId = useId()
-  const { isLoggedIn, user, token, openAuth } = useSession()
+  const { user, token, requireAuth } = useSession()
   const [open, setOpen] = useState(false)
   const [rating, setRating] = useState(0)
   const [text, setText] = useState('')
@@ -26,10 +26,7 @@ export default function Reviews({ item }) {
   const reviews = data ?? []
 
   function handleWrite() {
-    if (!isLoggedIn || user?.id == null) {
-      openAuth()
-      return
-    }
+    if (!requireAuth()) return
     setOpen((current) => !current)
     setFormError('')
   }
@@ -40,10 +37,7 @@ export default function Reviews({ item }) {
       setFormError('Add a star rating or write a short review.')
       return
     }
-    if (!token || user?.id == null) {
-      openAuth()
-      return
-    }
+    if (!requireAuth()) return
 
     const result = await publish(() =>
       createReview(

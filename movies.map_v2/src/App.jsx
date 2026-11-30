@@ -16,7 +16,7 @@ import SearchSection from './pages/SearchSection.jsx'
 
 function AppShell() {
   'use no memo'
-  const { isLoggedIn, user, openAuth } = useSession()
+  const { isLoggedIn, user, requireAuth } = useSession()
   const { theme, toggleTheme } = useTheme()
   const overlays = useOverlayHistory()
   const dismissOverlays = overlays.dismissOverlays
@@ -41,11 +41,7 @@ function AppShell() {
   useSearchHotkey(goToSearch)
 
   function handleOpenWatchlist() {
-    if (!isLoggedIn) {
-      openAuth()
-      return
-    }
-    overlays.openWatchlist()
+    requireAuth(() => overlays.openWatchlist())
   }
 
   function handleFindTitle() {

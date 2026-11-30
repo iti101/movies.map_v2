@@ -6,17 +6,14 @@ import Button from './Button.jsx'
 import WatchlistModal from './WatchlistModal.jsx'
 
 export default function WatchlistButton({ item }) {
-  const { isLoggedIn, openAuth } = useSession()
+  const { requireAuth } = useSession()
   const { lists, addItem } = useWatchlist()
   const [note, setNote] = useState('')
   const [pickerOpen, setPickerOpen] = useState(false)
   const saved = lists.some((list) => listContains(list, item))
 
   function handleClick() {
-    if (!isLoggedIn) {
-      openAuth()
-      return
-    }
+    if (!requireAuth()) return
     if (lists.length > 1) {
       setPickerOpen(true)
       return

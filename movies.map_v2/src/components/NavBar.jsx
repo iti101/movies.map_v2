@@ -49,11 +49,7 @@ function NavBar({ theme, onToggleTheme, onNavigate, onOpenWatchlist, onLogout })
 
   /** Logged out: menu item logs you in. Logged in: opens the watchlist. */
   function handleAuthMenuClick() {
-    if (isLoggedIn) {
-      onOpenWatchlist?.()
-    } else {
-      handleToggleAuth()
-    }
+    onOpenWatchlist?.()
     closeMenu()
   }
 
