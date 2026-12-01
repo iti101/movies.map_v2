@@ -20,10 +20,7 @@
 
 .movie-card__poster {
   width: 100%;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
   border-radius: 0.75rem;
-  background: var(--color-media-placeholder);
   box-shadow: 0 0.75rem 1.5rem var(--color-shadow);
   transition:
     transform 0.15s ease,
@@ -39,14 +36,6 @@
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 3px;
   border-radius: 0.75rem;
-}
-
-.movie-card__poster--placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8rem;
-  color: var(--color-faint);
 }
 
 .movie-card__body {

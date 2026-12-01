@@ -38,27 +38,11 @@
   gap: 2rem;
 }
 
-.detail__poster,
-.detail__cast-photo {
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  background: var(--color-media-placeholder);
-}
-
 .detail__poster {
   width: min(17rem, 34vw);
   flex-shrink: 0;
   border-radius: 1rem;
   box-shadow: 0 1.25rem 2.5rem var(--color-shadow-strong);
-}
-
-.detail__poster--placeholder,
-.detail__cast-photo--placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-faint);
-  font-size: 0.85rem;
 }
 
 .detail__intro {
@@ -284,13 +268,9 @@
   height: 3.4rem;
   flex-shrink: 0;
   border-radius: 0.75rem;
-  object-fit: cover;
 }
 
-.detail__provider-logo--placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.detail__provider-logo.ui-media--placeholder {
   background: var(--color-accent-btn);
   color: #f4f6f8;
   font-weight: 700;

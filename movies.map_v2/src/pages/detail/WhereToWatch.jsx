@@ -59,6 +59,7 @@ export default function WhereToWatch({ title, watchByRegion }) {
                   >
                     <MediaImage
                       className="detail__provider-logo"
+                      kind="logo"
                       path={provider.logoPath}
                       size="w92"
                       alt=""
