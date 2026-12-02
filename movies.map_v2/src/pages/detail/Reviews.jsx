@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { createReview, getReviewsForMedia } from '../../API/novi.js'
 import Button from '../../components/Button.jsx'
-import { fieldClass } from '../../components/field-class.js'
+import Field from '../../components/Field.jsx'
 import StarRating from '../../components/StarRating.jsx'
 import StatusCopy from '../../components/StatusCopy.jsx'
 import { useSession } from '../../context/session-context.js'
@@ -67,12 +67,10 @@ export default function Reviews({ item }) {
         {open && (
           <div className="detail__review-form">
             <StarRating value={rating} onChange={setRating} label="Your rating" />
-            <label className="detail__kicker" htmlFor={fieldId}>
-              Your review
-            </label>
-            <textarea
+            <Field
               id={fieldId}
-              className={fieldClass('area')}
+              label="Your review"
+              variant="area"
               rows={4}
               maxLength={2000}
               value={text}

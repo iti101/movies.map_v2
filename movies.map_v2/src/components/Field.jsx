@@ -4,7 +4,8 @@ import './Field.css'
 
 /**
  * Labeled text control. Pass `children` to wrap a custom input (password + eye).
- * Default variant is the boxed modal field; pills still use `.ui-field` directly.
+ * Default variant is the boxed modal field; `area` renders a textarea.
+ * Pills still use `.ui-field` directly.
  */
 export default function Field({
   id,
@@ -15,11 +16,13 @@ export default function Field({
   children,
   ...props
 }) {
+  const Control = variant === 'area' ? 'textarea' : 'input'
+
   return (
     <div className={cn('ui-label', className)}>
       <label htmlFor={id}>{label}</label>
       {children ?? (
-        <input id={id} className={fieldClass(variant, fieldClassName)} {...props} />
+        <Control id={id} className={fieldClass(variant, fieldClassName)} {...props} />
       )}
     </div>
   )

@@ -80,6 +80,7 @@ App
 | Poster grids | `src/components/ResultGrid.css` (`.poster-grid`) |
 | Media frames | `.ui-media` / `.ui-media--poster` / `.ui-media--placeholder` |
 | Pill fields | `.ui-field` on year, select, typeahead |
+| Labeled fields | `Field` (`box`, `tall`, `area` textarea) |
 
 TMDB GETs share an LRU cache and coalesce in-flight requests in `src/API/tmdb/client.js`. Overlay unmounts abort waiting on the result; the network response can still fill the cache. Search and Randomizer cancel the previous in-flight request when a newer one starts.
 
@@ -135,7 +136,7 @@ Novi JWT + profile are stored in `localStorage` (`noviToken`, `noviUser`). Watch
 | `color`, `background`, `hoverBackground` | — | CSS color, or a token name that becomes `var(--color-<name>)`. |
 | `font` | `'body'` | `'body'` → `--font-body`, `'display'` → `--font-display`. |
 
-`OverlayPage`, `Modal`, `ChipRow`, `ResultGrid`, `MediaImage`, `SearchStatus`, `StatusCopy`, and `PersonTypeahead` wrap the repeated overlay, dialog, chip, poster-grid, search-status, and actor-search patterns. ResultGrid always applies `.poster-grid`, year/select/typeahead share `.ui-field`, and loading / error / empty copy share `.ui-status` (form alerts add `role="alert"`; modal copy uses `.ui-status--compact`). `MediaImage` always applies `.ui-media`; posters also get the 2:3 `.ui-media--poster` frame, missing paths share `.ui-media--placeholder`, and provider marks pass `kind="logo"`. Poster `<img>` tags send a TMDB `srcset` so cards can pick `w185` / `w342` / `w500` from the same path.
+`OverlayPage`, `Modal`, `ChipRow`, `ResultGrid`, `MediaImage`, `SearchStatus`, `StatusCopy`, `Field`, and `PersonTypeahead` wrap the repeated overlay, dialog, chip, poster-grid, search-status, labeled-field, and actor-search patterns. ResultGrid always applies `.poster-grid`, year/select/typeahead share `.ui-field`, and loading / error / empty copy share `.ui-status` (form alerts add `role="alert"`; modal copy uses `.ui-status--compact`). `Field` owns boxed, tall, and textarea (`area`) controls for auth, new lists, and reviews. `MediaImage` always applies `.ui-media`; posters also get the 2:3 `.ui-media--poster` frame, missing paths share `.ui-media--placeholder`, and provider marks pass `kind="logo"`. Poster `<img>` tags send a TMDB `srcset` so cards can pick `w185` / `w342` / `w500` from the same path.
 
 ## Constraints and known gaps
 
