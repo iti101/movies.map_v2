@@ -4,6 +4,32 @@ import { cn } from '../lib/format.js'
 import Button from './Button.jsx'
 import './OverlayPage.css'
 
+/**
+ * Title block shared by overlay screens. Optional kicker, lede, and trailing
+ * toolbar (watchlist actions) sit in the same header row.
+ */
+export function OverlayHeader({
+  id,
+  kicker,
+  title,
+  size = 'page',
+  lede,
+  children,
+}) {
+  return (
+    <header className="overlay-page__header">
+      <div className="overlay-page__heading">
+        {kicker && <p className="overlay-page__kicker">{kicker}</p>}
+        <h1 id={id} className={cn('ui-display', `ui-display--${size}`)}>
+          {title}
+        </h1>
+        {lede && <p className="overlay-page__lede">{lede}</p>}
+      </div>
+      {children}
+    </header>
+  )
+}
+
 /** Full-screen overlay. `active={false}` keeps it mounted but hidden/inert under another overlay. */
 export default function OverlayPage({
   className,

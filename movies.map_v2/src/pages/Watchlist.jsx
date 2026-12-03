@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Button from '../components/Button.jsx'
-import OverlayPage from '../components/OverlayPage.jsx'
+import OverlayPage, { OverlayHeader } from '../components/OverlayPage.jsx'
 import ResultGrid from '../components/ResultGrid.jsx'
 import Select from '../components/Select.jsx'
 import WatchlistModal from '../components/WatchlistModal.jsx'
@@ -40,14 +40,7 @@ function Watchlist({ active, onBack, onSelect, onFindTitle }) {
       onBack={onBack}
       labelledBy="watchlist-title"
     >
-      <header className="watchlist__header">
-        <div className="watchlist__heading">
-          <p className="watchlist__kicker">Your collections</p>
-          <h1 id="watchlist-title" className="ui-display ui-display--page">
-            Watchlist
-          </h1>
-        </div>
-
+      <OverlayHeader id="watchlist-title" kicker="Your collections" title="Watchlist">
         <div className="watchlist__toolbar">
           <Button
             className="watchlist__create"
@@ -76,7 +69,7 @@ function Watchlist({ active, onBack, onSelect, onFindTitle }) {
             />
           )}
         </div>
-      </header>
+      </OverlayHeader>
 
       {lists.length === 0 && (
         <section className="watchlist__empty">

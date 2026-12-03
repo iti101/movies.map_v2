@@ -76,7 +76,7 @@ App
 | First-page search UI | `src/pages/SearchSection.jsx` |
 | Multi-page results overlay | `src/pages/SearchResultsPage.jsx` |
 | Title / person detail | `src/pages/detail/` |
-| Shared overlay / modal / chips | `src/components/` (`OverlayPage` owns the full-screen shell CSS) |
+| Shared overlay / modal / chips | `src/components/` (`OverlayPage` owns the full-screen shell CSS; `OverlayHeader` is the title row) |
 | Poster grids | `src/components/ResultGrid.css` (`.poster-grid`) |
 | Media frames | `.ui-media` / `.ui-media--poster` / `.ui-media--placeholder` |
 | Pill fields | `.ui-field` on year, select, typeahead |
@@ -136,7 +136,7 @@ Novi JWT + profile are stored in `localStorage` (`noviToken`, `noviUser`). Watch
 | `color`, `background`, `hoverBackground` | — | CSS color, or a token name that becomes `var(--color-<name>)`. |
 | `font` | `'body'` | `'body'` → `--font-body`, `'display'` → `--font-display`. |
 
-`OverlayPage`, `Modal`, `ChipRow`, `ResultGrid`, `MediaImage`, `SearchStatus`, `StatusCopy`, `Field`, and `PersonTypeahead` wrap the repeated overlay, dialog, chip, poster-grid, search-status, labeled-field, and actor-search patterns. ResultGrid always applies `.poster-grid`, year/select/typeahead share `.ui-field`, and loading / error / empty copy share `.ui-status` (form alerts add `role="alert"`; modal copy uses `.ui-status--compact`). `Field` owns boxed, tall, and textarea (`area`) controls for auth, new lists, and reviews. `MediaImage` always applies `.ui-media`; posters also get the 2:3 `.ui-media--poster` frame, missing paths share `.ui-media--placeholder`, and provider marks pass `kind="logo"`. Poster `<img>` tags send a TMDB `srcset` so cards can pick `w185` / `w342` / `w500` from the same path.
+`OverlayPage`, `OverlayHeader`, `Modal`, `ChipRow`, `ResultGrid`, `MediaImage`, `SearchStatus`, `StatusCopy`, `Field`, and `PersonTypeahead` wrap the repeated overlay, dialog, chip, poster-grid, search-status, labeled-field, and actor-search patterns. Overlay screens share `.overlay-page__header` for the title, optional kicker, lede, and toolbar. ResultGrid always applies `.poster-grid`, year/select/typeahead share `.ui-field`, and loading / error / empty copy share `.ui-status` (form alerts add `role="alert"`; modal copy uses `.ui-status--compact`). `Field` owns boxed, tall, and textarea (`area`) controls for auth, new lists, and reviews. `MediaImage` always applies `.ui-media`; posters also get the 2:3 `.ui-media--poster` frame, missing paths share `.ui-media--placeholder`, and provider marks pass `kind="logo"`. Poster `<img>` tags send a TMDB `srcset` so cards can pick `w185` / `w342` / `w500` from the same path.
 
 ## Constraints and known gaps
 

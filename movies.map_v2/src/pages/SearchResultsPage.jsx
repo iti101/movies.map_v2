@@ -1,4 +1,4 @@
-import OverlayPage from '../components/OverlayPage.jsx'
+import OverlayPage, { OverlayHeader } from '../components/OverlayPage.jsx'
 import ResultGrid from '../components/ResultGrid.jsx'
 import SearchStatus from '../components/SearchStatus.jsx'
 import { useSeeAllResults } from './search/useSeeAllResults.js'
@@ -24,12 +24,12 @@ function SearchResultsPage({ search, active, onBack, onSelect }) {
       onBack={onBack}
       labelledBy="results-title"
     >
-      <header className="results-page__header">
-        <h1 id="results-title" className="ui-display ui-display--feature">
-          Results
-        </h1>
-        <p className="results-page__query">{summary}</p>
-      </header>
+      <OverlayHeader
+        id="results-title"
+        title="Results"
+        size="feature"
+        lede={summary}
+      />
 
       <SearchStatus
         status={status}
