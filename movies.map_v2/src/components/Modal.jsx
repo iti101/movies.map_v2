@@ -1,7 +1,23 @@
 import { useEffect, useRef } from 'react'
 import { useEscape } from '../hooks/useEscape.js'
 import { cn } from '../lib/format.js'
+import Button from './Button.jsx'
 import './Modal.css'
+
+/**
+ * Title block shared by dialogs. Optional subtitle sits under the heading
+ * the same way OverlayHeader’s lede sits under overlay titles.
+ */
+export function ModalHeader({ id, title, subtitle }) {
+  return (
+    <header className="modal-header">
+      <h2 id={id} className="modal-title ui-display ui-display--dialog">
+        {title}
+      </h2>
+      {subtitle && <p className="modal-subtitle">{subtitle}</p>}
+    </header>
+  )
+}
 
 export default function Modal({
   open,
@@ -9,6 +25,7 @@ export default function Modal({
   labelledBy,
   overlayClass,
   dialogClass,
+  showClose = false,
   children,
 }) {
   const dialogRef = useRef(null)
@@ -23,7 +40,8 @@ export default function Modal({
     const timer = window.setTimeout(() => {
       const root = dialogRef.current
       const focusable =
-        root?.querySelector('input, textarea, select') ?? root?.querySelector('button')
+        root?.querySelector('input, textarea, select') ??
+        root?.querySelector('button:not(.modal-close)')
       focusable?.focus()
     }, 0)
     return () => {
@@ -45,6 +63,11 @@ export default function Modal({
         aria-labelledby={labelledBy}
         onClick={(event) => event.stopPropagation()}
       >
+        {showClose && (
+          <Button className="modal-close" variant="icon" aria-label="Close" onClick={onClose}>
+            ×
+          </Button>
+        )}
         {children}
       </div>
     </div>

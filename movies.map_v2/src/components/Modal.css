@@ -21,6 +21,21 @@
   box-shadow: 0 24px 60px var(--color-shadow-strong);
 }
 
+.modal-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.9rem;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-text-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.modal-close:is(:hover, :focus-visible) {
+  color: var(--color-text);
+}
+
 .modal-dialog .modal-title {
   margin: 0 0 0.35rem;
 }

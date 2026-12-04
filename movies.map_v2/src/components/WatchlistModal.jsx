@@ -3,7 +3,7 @@ import { listContains } from '../API/watchlist.js'
 import { useWatchlist } from '../context/watchlist-context.js'
 import Button from './Button.jsx'
 import Field from './Field.jsx'
-import Modal from './Modal.jsx'
+import Modal, { ModalHeader } from './Modal.jsx'
 import StatusCopy from './StatusCopy.jsx'
 
 function WatchlistModal({ isOpen, onClose, item = null, onPicked }) {
@@ -47,12 +47,15 @@ function WatchlistModal({ isOpen, onClose, item = null, onPicked }) {
 
   return (
     <Modal open={isOpen} onClose={close} labelledBy={titleId}>
+      <ModalHeader
+        id={titleId}
+        title={picking ? 'Add to a list' : 'New list'}
+        subtitle={
+          picking ? 'Choose a collection for this title.' : 'Give this collection a name.'
+        }
+      />
       {picking ? (
         <>
-          <h2 id={titleId} className="modal-title ui-display ui-display--dialog">
-            Add to a list
-          </h2>
-          <p className="modal-subtitle">Choose a collection for this title.</p>
           <ul className="modal-choices">
             {lists.map((list) => {
               const already = listContains(list, item)
@@ -79,10 +82,6 @@ function WatchlistModal({ isOpen, onClose, item = null, onPicked }) {
         </>
       ) : (
         <form onSubmit={handleCreate}>
-          <h2 id={titleId} className="modal-title ui-display ui-display--dialog">
-            New list
-          </h2>
-          <p className="modal-subtitle">Give this collection a name.</p>
           <Field
             id={nameId}
             label="Name"

@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import Button from './Button.jsx'
 import Field from './Field.jsx'
 import { fieldClass } from './field-class.js'
-import Modal from './Modal.jsx'
+import Modal, { ModalHeader } from './Modal.jsx'
 import StatusCopy from './StatusCopy.jsx'
 import { createAccount, login } from '../API/novi.js'
 import { useSession } from '../context/session-context.js'
@@ -72,13 +72,14 @@ function AuthModal() {
 
   const isSignIn = mode === 'signin'
   const submitting = status === 'loading'
-  const submitLabel = submitting
-    ? isSignIn
-      ? 'Signing in…'
-      : 'Creating account…'
-    : isSignIn
-      ? 'Sign in'
-      : 'Create account'
+  const copy = isSignIn
+    ? { title: 'Sign in', submit: 'Sign in', submitting: 'Signing in…' }
+    : {
+        title: 'Create account',
+        subtitle: 'Register with your email to save watchlists and write reviews.',
+        submit: 'Create account',
+        submitting: 'Creating account…',
+      }
 
   function handleClose() {
     setMode('signin')
@@ -143,20 +144,9 @@ function AuthModal() {
       onClose={handleClose}
       labelledBy={titleId}
       dialogClass="auth-dialog"
+      showClose
     >
-      <Button className="auth-close" variant="icon" aria-label="Close" onClick={handleClose}>
-        ×
-      </Button>
-
-      <h2 id={titleId} className="auth-title ui-display">
-        {isSignIn ? 'Sign in' : 'Create account'}
-      </h2>
-
-      {!isSignIn && (
-        <p className="auth-subtitle">
-          Register with your email to save watchlists and write reviews.
-        </p>
-      )}
+      <ModalHeader id={titleId} title={copy.title} subtitle={copy.subtitle} />
 
       <form className="auth-form" onSubmit={handleSubmit}>
         {!isSignIn && (
@@ -225,7 +215,7 @@ function AuthModal() {
           variant="solid"
           disabled={submitting}
         >
-          {submitLabel}
+          {submitting ? copy.submitting : copy.submit}
         </Button>
       </form>
 
