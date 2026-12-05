@@ -71,7 +71,7 @@ App
 | Abort / delay helpers | `src/lib/async.js` |
 | List helpers | `src/lib/list.js` |
 | Smooth scroll | `src/lib/scroll.js` |
-| TMDB HTTP | `src/API/tmdb/` (`client`, `search`, `details`, `watch`) |
+| TMDB HTTP | `src/API/tmdb/` (`client`, `search`, `suggest`, `details`, `watch`) |
 | Genre lists | `src/hooks/useGenres.js` |
 | First-page search UI | `src/pages/SearchSection.jsx` |
 | Multi-page results overlay | `src/pages/SearchResultsPage.jsx` |

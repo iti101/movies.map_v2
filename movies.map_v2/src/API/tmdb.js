@@ -3,18 +3,20 @@ export {
   applySearchFilters,
   discoverTmdb,
   fetchTmdbPage,
-  getDidYouMeanSuggestion,
   getSearchLabel,
-  getSearchSuggestion,
   isValidYear,
   loadGenres,
-  searchAllWithSuggestion,
   searchKeyOf,
-  searchPageWithSuggestion,
   searchPeople,
   searchTmdb,
   searchTmdbAll,
 } from './tmdb/search.js'
+export {
+  getDidYouMeanSuggestion,
+  getSearchSuggestion,
+  searchAllWithSuggestion,
+  searchPageWithSuggestion,
+} from './tmdb/suggest.js'
 export {
   getFallbackWatchRegions,
   getSavedWatchRegion,
