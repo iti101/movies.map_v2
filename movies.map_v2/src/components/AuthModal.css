@@ -23,10 +23,6 @@
   color: var(--color-text-muted);
 }
 
-.auth-footer {
-  font-size: 0.9rem;
-}
-
 .auth-requirements,
 .auth-footer p {
   margin: 0;
@@ -38,31 +34,7 @@
   gap: 0.85rem;
 }
 
-.auth-password-wrap {
-  position: relative;
-
-  .ui-field {
-    padding-right: 2.75rem;
-  }
-}
-
-.auth-visibility {
-  position: absolute;
-  inset: 0 0.5rem 0 auto;
-  margin: auto 0;
-  width: 2rem;
-  height: 2rem;
-  color: var(--color-placeholder);
-
-  img {
-    width: 1.2rem;
-    height: 1.2rem;
-    pointer-events: none;
-    filter: var(--icon-filter);
-  }
-}
-
-:is(.auth-visibility, .auth-link):is(:hover, :focus-visible) {
+.auth-link:is(:hover, :focus-visible) {
   color: var(--color-text-muted);
 }
 
@@ -84,6 +56,7 @@
   margin-top: 1.15rem;
   padding-top: 1rem;
   border-top: 1px solid var(--color-border);
+  font-size: 0.9rem;
   text-align: center;
 }
 

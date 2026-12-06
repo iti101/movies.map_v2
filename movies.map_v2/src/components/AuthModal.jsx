@@ -1,51 +1,12 @@
 import { useId, useState } from 'react'
-import Button from './Button.jsx'
-import Field from './Field.jsx'
-import { fieldClass } from './field-class.js'
-import Modal, { ModalHeader } from './Modal.jsx'
-import StatusCopy from './StatusCopy.jsx'
 import { createAccount, login } from '../API/novi.js'
 import { useSession } from '../context/session-context.js'
 import { useTask } from '../hooks/useTask.js'
-import visibilityIcon from '../assets/visibility_opsz24.svg'
-import visibilityOffIcon from '../assets/visibility_off_opsz24.svg'
+import Button from './Button.jsx'
+import Field from './Field.jsx'
+import Modal, { ModalHeader } from './Modal.jsx'
+import StatusCopy from './StatusCopy.jsx'
 import './AuthModal.css'
-
-function EyeIcon({ slashed }) {
-  return (
-    <img
-      src={slashed ? visibilityOffIcon : visibilityIcon}
-      alt=""
-      aria-hidden="true"
-    />
-  )
-}
-
-function PasswordField({ id, label, ...props }) {
-  const [visible, setVisible] = useState(false)
-
-  return (
-    <Field id={id} label={label}>
-      <div className="auth-password-wrap">
-        <input
-          id={id}
-          className={fieldClass('tall')}
-          type={visible ? 'text' : 'password'}
-          {...props}
-        />
-        <Button
-          className="auth-visibility"
-          variant="icon"
-          onClick={() => setVisible((current) => !current)}
-          aria-label={visible ? 'Hide password' : 'Show password'}
-          tabIndex={-1}
-        >
-          <EyeIcon slashed={!visible} />
-        </Button>
-      </div>
-    </Field>
-  )
-}
 
 const INITIAL_FORM = {
   username: '',
@@ -177,9 +138,11 @@ function AuthModal() {
           disabled={submitting}
         />
 
-        <PasswordField
+        <Field
           id={passwordId}
           label="Password"
+          variant="tall"
+          type="password"
           value={form.password}
           onChange={updateField('password')}
           placeholder={isSignIn ? undefined : 'Create a strong password'}
@@ -195,9 +158,11 @@ function AuthModal() {
               <li>At least 1 special character</li>
             </ul>
 
-            <PasswordField
+            <Field
               id={confirmId}
               label="Confirm password"
+              variant="tall"
+              type="password"
               value={form.confirmPassword}
               onChange={updateField('confirmPassword')}
               placeholder="Repeat your password"

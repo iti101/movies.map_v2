@@ -52,3 +52,31 @@
   color: var(--color-text);
   font-size: 0.9rem;
 }
+
+.ui-field-password {
+  position: relative;
+
+  .ui-field {
+    padding-right: 2.75rem;
+  }
+}
+
+.ui-field-password__toggle {
+  position: absolute;
+  inset: 0 0.5rem 0 auto;
+  margin: auto 0;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-placeholder);
+
+  img {
+    width: 1.2rem;
+    height: 1.2rem;
+    pointer-events: none;
+    filter: var(--icon-filter);
+  }
+}
+
+.ui-field-password__toggle:is(:hover, :focus-visible) {
+  color: var(--color-text-muted);
+}

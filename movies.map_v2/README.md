@@ -66,7 +66,8 @@ App
 
 | Concern | Where it lives |
 | --- | --- |
-| Theme + session | `src/hooks/useTheme.js`, `src/API/novi.js` |
+| Theme | `src/hooks/useTheme.js` |
+| Novi HTTP | `src/API/novi/` (`client`, `session`, `reviews`) |
 | Overlay history | `src/hooks/useOverlayHistory.js` |
 | Abort / delay helpers | `src/lib/async.js` |
 | List helpers | `src/lib/list.js` |
@@ -80,11 +81,11 @@ App
 | Poster grids | `src/components/ResultGrid.css` (`.poster-grid`) |
 | Media frames | `.ui-media` / `.ui-media--poster` / `.ui-media--placeholder` |
 | Pill fields | `.ui-field` on year, select, typeahead |
-| Labeled fields | `Field` (`box`, `tall`, `area` textarea) |
+| Labeled fields | `Field` (`box`, `tall`, `area` textarea; `type="password"` adds show/hide) |
 
 TMDB GETs share an LRU cache and coalesce in-flight requests in `src/API/tmdb/client.js`. Overlay unmounts abort waiting on the result; the network response can still fill the cache. Search and Randomizer cancel the previous in-flight request when a newer one starts.
 
-Novi has no per-title review endpoint, so `getReviewsForMedia` loads `/api/reviews` once per session token, caches it, and filters in memory. Publishing a review updates that cache instead of downloading the whole list again.
+Novi has no per-title review endpoint, so `src/API/novi/reviews.js` loads `/api/reviews` once per session token, caches it, and filters in memory. Publishing a review updates that cache instead of downloading the whole list again. Login and signup live in `session.js`.
 
 ### Snap layout
 
