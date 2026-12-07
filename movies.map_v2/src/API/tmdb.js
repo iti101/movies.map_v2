@@ -1,13 +1,13 @@
 export { getImageUrl, getImageSrcSet } from './tmdb/images.js'
+export { discoverTmdb } from './tmdb/discover.js'
+export { loadGenres } from './tmdb/genres.js'
+export { searchPeople } from './tmdb/people.js'
 export {
   applySearchFilters,
-  discoverTmdb,
   fetchTmdbPage,
   getSearchLabel,
   isValidYear,
-  loadGenres,
   searchKeyOf,
-  searchPeople,
   searchTmdb,
   searchTmdbAll,
 } from './tmdb/search.js'

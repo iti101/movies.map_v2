@@ -1,5 +1,5 @@
-import { tmdbGet } from './client.js'
-import { normalizeItem } from './normalize.js'
+import { discoverTmdb } from './discover.js'
+import { pageParams, tmdbPage, withYear } from './page.js'
 
 const TMDB_SEARCH = {
   all: '/search/multi',
@@ -8,43 +8,7 @@ const TMDB_SEARCH = {
   person: '/search/person',
 }
 
-const TMDB_DISCOVER = {
-  movie: '/discover/movie',
-  tv: '/discover/tv',
-}
-
-const TMDB_GENRE = {
-  movie: '/genre/movie/list',
-  tv: '/genre/tv/list',
-}
-
 const MAX_RESULT_PAGES = 10
-const SEARCH_ERROR = 'Movie search failed. Check your API key and try again.'
-
-function searchOptions(signal) {
-  return { signal, errorMessage: SEARCH_ERROR }
-}
-
-function pageParams(page, extra = {}) {
-  return { include_adult: 'false', page, ...extra }
-}
-
-function withYear(params, mediaType, year, movieKey) {
-  if (!year) return params
-  if (mediaType === 'movie') params[movieKey] = year
-  if (mediaType === 'tv') params.first_air_date_year = year
-  return params
-}
-
-function mapPage(data, page, fallbackType) {
-  return toTmdbPage(
-    data,
-    page,
-    (data.results ?? []).map((item) =>
-      normalizeItem(item, fallbackType === 'all' ? item.media_type : fallbackType),
-    ),
-  )
-}
 
 export function isValidYear(value) {
   return /^\d{4}$/.test(value)
@@ -58,18 +22,6 @@ export function getSearchLabel({ query, year, genre }) {
 /** Stable identity for a search so overlay state can stay keyed to one request. */
 export function searchKeyOf({ query, type, year, genre } = {}) {
   return `${query ?? ''}|${type}|${year ?? ''}|${genre?.id ?? ''}`
-}
-
-function bothMovieAndTv(run) {
-  return Promise.all([run('movie'), run('tv')])
-}
-
-function toTmdbPage(data, page, items) {
-  return {
-    items,
-    page: data.page ?? page,
-    totalPages: data.total_pages ?? 1,
-  }
 }
 
 /**
@@ -90,66 +42,7 @@ export function applySearchFilters(items, { type, year, genre }) {
 /** Text search. Year is sent only for movie/tv — not for “all” (multi) or people. */
 export async function searchTmdb({ query, type, year, page = 1, signal } = {}) {
   const params = withYear(pageParams(page, { query }), type, year, 'year')
-  const data = await tmdbGet(TMDB_SEARCH[type], params, searchOptions(signal))
-  return mapPage(data, page, type)
-}
-
-function genreIds(value) {
-  if (!value) return []
-  const list = Array.isArray(value) ? value : [value]
-  return list.map((entry) => entry?.id ?? entry).filter((id) => id != null)
-}
-
-/** Browse popular titles with optional year/genre/person in the TMDB URL (no search box text). */
-async function discoverByMedia(
-  mediaType,
-  { year, genre, genres, excludeGenres, personId, page = 1, signal },
-) {
-  const params = withYear(
-    pageParams(page, { sort_by: 'popularity.desc' }),
-    mediaType,
-    year,
-    'primary_release_year',
-  )
-
-  const include = genreIds(genres?.length ? genres : genre)
-  const exclude = genreIds(excludeGenres)
-  // Pipe = OR for wants; comma = exclude any of these genres
-  if (include.length) params.with_genres = include.join('|')
-  if (exclude.length) params.without_genres = exclude.join(',')
-  if (personId) params.with_people = String(personId)
-
-  const data = await tmdbGet(TMDB_DISCOVER[mediaType], params, searchOptions(signal))
-  return mapPage(data, page, mediaType)
-}
-
-/** Discover wrapper: people are unsupported; “all” fetches movie + TV in parallel. */
-export async function discoverTmdb({
-  type,
-  year,
-  genre,
-  genres,
-  excludeGenres,
-  personId,
-  page = 1,
-  signal,
-} = {}) {
-  if (type === 'person') {
-    return { items: [], page: 1, totalPages: 0 }
-  }
-
-  const options = { year, genre, genres, excludeGenres, personId, page, signal }
-
-  if (type === 'all') {
-    const [movies, shows] = await bothMovieAndTv((mediaType) => discoverByMedia(mediaType, options))
-    return {
-      items: [...movies.items, ...shows.items],
-      page,
-      totalPages: Math.max(movies.totalPages, shows.totalPages),
-    }
-  }
-
-  return discoverByMedia(type, options)
+  return tmdbPage(TMDB_SEARCH[type], params, page, type, signal)
 }
 
 /** One TMDB page: search if there is a query, otherwise discover. */
@@ -186,32 +79,4 @@ export async function searchTmdbAll({
 
   const items = [first, ...rest].flatMap((result) => result.items)
   return applySearchFilters(items, { type, year, genre })
-}
-
-/** Genre chips. Type “all” merges movie + TV lists (there is no combined TMDB genre endpoint). */
-export async function loadGenres(type, { signal } = {}) {
-  if (type === 'all') {
-    const [movies, shows] = await bothMovieAndTv((mediaType) => loadGenres(mediaType, { signal }))
-    const byId = new Map()
-    for (const genre of [...movies, ...shows]) {
-      if (genre?.id != null) byId.set(genre.id, genre)
-    }
-    return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'))
-  }
-
-  const path = type === 'tv' ? TMDB_GENRE.tv : TMDB_GENRE.movie
-  const data = await tmdbGet(path, {}, { signal, errorMessage: 'Could not load genres.' })
-  return data.genres ?? []
-}
-
-export async function searchPeople(query, { signal } = {}) {
-  const trimmed = String(query ?? '').trim()
-  if (!trimmed) return []
-
-  const { items } = await searchTmdb({ query: trimmed, type: 'person', signal })
-  return items.slice(0, 6).map((person) => ({
-    id: person.id,
-    name: person.title,
-    profilePath: person.imagePath ?? null,
-  }))
 }

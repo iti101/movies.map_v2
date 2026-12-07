@@ -1,6 +1,6 @@
 # TMDB search
 
-How the Search section and “See all” overlay talk to TMDB. Implementation: `src/API/tmdb/search.js` (search/discover), `src/API/tmdb/suggest.js` (Did you mean), `src/pages/SearchSection.jsx`, `src/pages/SearchResultsPage.jsx`.
+How the Search section and “See all” overlay talk to TMDB. Implementation: `src/API/tmdb/search.js` (text search), `src/API/tmdb/discover.js` (no-query browse), `src/API/tmdb/genres.js`, `src/API/tmdb/people.js`, `src/API/tmdb/suggest.js` (Did you mean), `src/pages/SearchSection.jsx`, `src/pages/SearchResultsPage.jsx`.
 
 ## In plain English
 
