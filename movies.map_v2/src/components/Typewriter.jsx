@@ -5,6 +5,7 @@ import { delay, isAbortError } from '../lib/async.js'
 import { scrollToSection } from '../lib/scroll.js'
 import { randomBetween } from '../lib/shuffle.js'
 import Button from './Button.jsx'
+import Display from './Display.jsx'
 import './Typewriter.css'
 
 const FINAL = 'Find any episode'
@@ -86,12 +87,12 @@ function Typewriter() {
   return (
     <div className="intro" aria-label="Movies.map">
       {phase === 'typing' && (
-        <h1 className="typewriter ui-display" aria-label={FINAL}>
+        <Display as="h1" className="typewriter" aria-label={FINAL}>
           {text}
           <span className="typewriter__cursor" aria-hidden="true">
             |
           </span>
-        </h1>
+        </Display>
       )}
 
       {phase === 'brand' && (

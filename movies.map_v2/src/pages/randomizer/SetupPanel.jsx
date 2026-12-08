@@ -1,5 +1,6 @@
 import Button from '../../components/Button.jsx'
 import ChipRow from '../../components/ChipRow.jsx'
+import Display from '../../components/Display.jsx'
 import PersonTypeahead from '../../components/PersonTypeahead.jsx'
 import { RANDOMIZER_TYPES } from '../../lib/media.js'
 import { STEPS } from './useRandomizer.js'
@@ -43,9 +44,9 @@ export default function SetupPanel({ randomizer }) {
         <p className="randomizer__panel-kicker">
           Step {step.number} of {STEPS.length}
         </p>
-        <h3 id={`randomizer-step-${step.id}`} className="ui-display ui-display--section">
+        <Display as="h3" id={`randomizer-step-${step.id}`} size="section">
           {step.title}
-        </h3>
+        </Display>
         <p className="randomizer__panel-hint">{step.hint}</p>
       </div>
 

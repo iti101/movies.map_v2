@@ -1,4 +1,4 @@
-/* Shared display headings so pages do not repeat Fraunces. */
+/* Type scale for Display. Pages should use the component, not these classes. */
 
 .ui-display {
   margin: 0;

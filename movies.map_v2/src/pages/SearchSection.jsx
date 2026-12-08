@@ -1,5 +1,6 @@
 import Button from '../components/Button.jsx'
 import ChipRow from '../components/ChipRow.jsx'
+import Display from '../components/Display.jsx'
 import ResultGrid from '../components/ResultGrid.jsx'
 import SearchStatus from '../components/SearchStatus.jsx'
 import { cn } from '../lib/format.js'
@@ -43,7 +44,7 @@ function SearchSection({ onSeeAll, onSelect }) {
 
   return (
     <div className={cn('search-section', (hasResults || status === 'empty') && 'search-section--has-results')}>
-      <h2 className="ui-display ui-display--hero">Search</h2>
+      <Display as="h2" size="hero">Search</Display>
 
       <form className="search-form" onSubmit={handleSubmit} role="search">
         <div className="search-bar">

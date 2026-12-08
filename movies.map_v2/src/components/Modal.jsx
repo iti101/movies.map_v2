@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useEscape } from '../hooks/useEscape.js'
 import { cn } from '../lib/format.js'
 import Button from './Button.jsx'
+import Display from './Display.jsx'
 import './Modal.css'
 
 /**
@@ -11,9 +12,9 @@ import './Modal.css'
 export function ModalHeader({ id, title, subtitle }) {
   return (
     <header className="modal-header">
-      <h2 id={id} className="modal-title ui-display ui-display--dialog">
+      <Display as="h2" id={id} size="dialog" className="modal-title">
         {title}
-      </h2>
+      </Display>
       {subtitle && <p className="modal-subtitle">{subtitle}</p>}
     </header>
   )

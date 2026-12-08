@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Button from '../components/Button.jsx'
+import Display from '../components/Display.jsx'
 import OverlayPage, { OverlayHeader } from '../components/OverlayPage.jsx'
 import ResultGrid from '../components/ResultGrid.jsx'
 import Select from '../components/Select.jsx'
@@ -73,7 +74,7 @@ function Watchlist({ active, onBack, onSelect, onFindTitle }) {
 
       {lists.length === 0 && (
         <section className="watchlist__empty">
-          <h2 className="ui-display ui-display--dialog">No lists yet</h2>
+          <Display as="h2" size="dialog">No lists yet</Display>
           <p className="watchlist__empty-text">
             Create a list for movie nights, holidays, or any occasion, then add
             titles from a movie or show page.
@@ -92,9 +93,9 @@ function Watchlist({ active, onBack, onSelect, onFindTitle }) {
         <section className="watchlist__list" aria-labelledby="watchlist-list-name">
           <div className="watchlist__list-header">
             <div>
-              <h2 id="watchlist-list-name" className="ui-display ui-display--section">
+              <Display as="h2" id="watchlist-list-name" size="section">
                 {activeList.name}
-              </h2>
+              </Display>
               <p className="watchlist__count">{pluralize(count, 'title')}</p>
             </div>
 

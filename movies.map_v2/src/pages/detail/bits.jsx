@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import Button from '../../components/Button.jsx'
+import Display from '../../components/Display.jsx'
 import MediaImage from '../../components/MediaImage.jsx'
 import ResultGrid from '../../components/ResultGrid.jsx'
 import Select from '../../components/Select.jsx'
@@ -83,7 +84,7 @@ export function Section({ title, children, extra }) {
   return (
     <section className="detail__section">
       <div className="detail__section-head">
-        <h2 className="ui-display ui-display--block">{title}</h2>
+        <Display as="h2" size="block">{title}</Display>
         {extra}
       </div>
       {children}

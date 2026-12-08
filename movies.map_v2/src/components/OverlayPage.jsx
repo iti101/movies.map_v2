@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useEscape } from '../hooks/useEscape.js'
 import { cn } from '../lib/format.js'
 import Button from './Button.jsx'
+import Display from './Display.jsx'
 import './OverlayPage.css'
 
 /**
@@ -20,9 +21,9 @@ export function OverlayHeader({
     <header className="overlay-page__header">
       <div className="overlay-page__heading">
         {kicker && <p className="overlay-page__kicker">{kicker}</p>}
-        <h1 id={id} className={cn('ui-display', `ui-display--${size}`)}>
+        <Display as="h1" id={id} size={size}>
           {title}
-        </h1>
+        </Display>
         {lede && <p className="overlay-page__lede">{lede}</p>}
       </div>
       {children}

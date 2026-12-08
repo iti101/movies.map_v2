@@ -1,3 +1,4 @@
+import Display from '../components/Display.jsx'
 import { cn } from '../lib/format.js'
 import ResultView from './randomizer/ResultView.jsx'
 import SetupPanel from './randomizer/SetupPanel.jsx'
@@ -11,9 +12,9 @@ function Randomizer({ onSelect }) {
   return (
     <div className={cn('randomizer', hasResult && 'randomizer--has-pick')}>
       <header className="randomizer__intro">
-        <h2 className={cn('ui-display', hasResult ? 'ui-display--page' : 'ui-display--feature')}>
+        <Display as="h2" size={hasResult ? 'page' : 'feature'}>
           Randomizer
-        </h2>
+        </Display>
         <p className="randomizer__lead">
           {hasResult
             ? 'Here’s a pick from your filters. Browse nearby titles or roll again.'

@@ -1,4 +1,5 @@
 import Button from '../../components/Button.jsx'
+import Display from '../../components/Display.jsx'
 import WatchlistButton from '../../components/WatchlistButton.jsx'
 import { formatDate, formatRuntime } from '../../lib/format.js'
 import { uniqueBy } from '../../lib/list.js'
@@ -35,7 +36,7 @@ export default function TitleView({ item, onOpen }) {
   return (
     <>
       <DetailHero path={item.posterPath} alt={`${item.title} poster`} empty="No poster">
-        <h1 id="detail-title" className="ui-display ui-display--page">{item.title}</h1>
+        <Display as="h1" id="detail-title" size="page">{item.title}</Display>
         {item.tagline && <p className="detail__tagline">{item.tagline}</p>}
         <Facts facts={facts} />
         <div className="detail__actions">
