@@ -1,13 +1,13 @@
 import Button from '../components/Button.jsx'
 import ChipRow from '../components/ChipRow.jsx'
 import Display from '../components/Display.jsx'
+import Field from '../components/Field.jsx'
 import ResultGrid from '../components/ResultGrid.jsx'
 import SearchStatus from '../components/SearchStatus.jsx'
 import { cn } from '../lib/format.js'
 import { SEARCH_TYPES } from '../lib/media.js'
 import searchIcon from '../assets/search_opsz24.svg'
 import { useSearch } from './search/useSearch.js'
-import '../components/Field.css'
 import './SearchSection.css'
 
 /**
@@ -85,8 +85,9 @@ function SearchSection({ onSeeAll, onSelect }) {
         </ChipRow>
 
         {releaseDateOn && (
-          <input
-            className="ui-field search-year"
+          <Field
+            variant="pill"
+            className="search-year"
             type="text"
             inputMode="numeric"
             value={year}

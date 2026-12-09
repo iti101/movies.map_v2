@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { searchPeople } from '../API/tmdb.js'
 import { useAsync } from '../hooks/useAsync.js'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js'
-import './Field.css'
+import Field from './Field.jsx'
+import { fieldClass } from './field-class.js'
 import './PersonTypeahead.css'
 
 export default function PersonTypeahead({ value, query, onQueryChange, onSelect, onClear }) {
@@ -36,7 +37,7 @@ export default function PersonTypeahead({ value, query, onQueryChange, onSelect,
   return (
     <div className="typeahead" ref={boxRef}>
       {value ? (
-        <div className="ui-field typeahead__picked">
+        <div className={fieldClass('pill', 'typeahead__picked')}>
           <span>{value.name}</span>
           <button
             type="button"
@@ -49,9 +50,10 @@ export default function PersonTypeahead({ value, query, onQueryChange, onSelect,
         </div>
       ) : (
         <>
-          <input
+          <Field
             id={fieldId}
-            className="ui-field typeahead__input"
+            variant="pill"
+            className="typeahead__input"
             type="search"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}

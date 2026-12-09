@@ -35,9 +35,10 @@ function PasswordInput({ id, className, ...props }) {
 }
 
 /**
- * Labeled text control. Pass `children` to wrap a custom input.
- * Default variant is the boxed modal field; `area` renders a textarea.
- * `type="password"` adds a show/hide toggle. Pills still use `.ui-field` directly.
+ * Text control. Pass `label` for the boxed modal layout; omit it for a
+ * bare pill (search year, typeahead). `children` wraps a custom input.
+ * Default variant is boxed; `pill` is the compact rounded field; `area`
+ * is a textarea. `type="password"` adds a show/hide toggle.
  */
 export default function Field({
   id,
@@ -50,7 +51,7 @@ export default function Field({
   ...props
 }) {
   const Control = variant === 'area' ? 'textarea' : 'input'
-  const classes = fieldClass(variant, fieldClassName)
+  const classes = fieldClass(variant, label ? fieldClassName : cn(fieldClassName, className))
   const control =
     children ??
     (type === 'password' ? (
@@ -58,6 +59,8 @@ export default function Field({
     ) : (
       <Control id={id} className={classes} type={type} {...props} />
     ))
+
+  if (!label) return control
 
   return (
     <div className={cn('ui-label', className)}>
