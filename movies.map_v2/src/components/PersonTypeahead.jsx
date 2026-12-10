@@ -4,6 +4,7 @@ import { useAsync } from '../hooks/useAsync.js'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js'
 import Field from './Field.jsx'
 import { fieldClass } from './field-class.js'
+import StatusCopy from './StatusCopy.jsx'
 import './PersonTypeahead.css'
 
 export default function PersonTypeahead({ value, query, onQueryChange, onSelect, onClear }) {
@@ -61,8 +62,11 @@ export default function PersonTypeahead({ value, query, onQueryChange, onSelect,
             aria-label="Filter by actor or director"
             autoComplete="off"
           />
-          {showLoading && <p className="typeahead__hint">Searching…</p>}
-          {showEmpty && <p className="typeahead__hint">No people found.</p>}
+          <StatusCopy
+            status={showLoading ? 'loading' : showEmpty ? 'empty' : undefined}
+            loading="Searching…"
+            empty="No people found."
+          />
           {showMatches && (
             <ul className="typeahead__matches" role="listbox">
               {people.map((match) => (

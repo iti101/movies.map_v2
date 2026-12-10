@@ -1,7 +1,7 @@
 import Button from '../../components/Button.jsx'
 import Display from '../../components/Display.jsx'
 import WatchlistButton from '../../components/WatchlistButton.jsx'
-import { formatDate, formatRuntime } from '../../lib/format.js'
+import { cn, formatDate, formatRuntime } from '../../lib/format.js'
 import { uniqueBy } from '../../lib/list.js'
 import { mediaKey } from '../../lib/media.js'
 import { Cast, DetailHero, Facts, PeopleLinks, Rating, Related, Section } from './bits.jsx'
@@ -43,20 +43,15 @@ export default function TitleView({ item, onOpen }) {
           <Rating rating={item.rating} voteCount={item.voteCount} />
           <div className="detail__cta">
             <WatchlistButton key={mediaKey(item)} item={item} />
-            {item.trailerUrl ? (
-              <Button
-                className="detail__trailer"
-                variant="accent"
-                href={item.trailerUrl}
-                target="_blank"
-              >
-                Watch Trailer
-              </Button>
-            ) : (
-              <Button className="detail__trailer detail__trailer--disabled" variant="accent" disabled>
-                No trailer yet
-              </Button>
-            )}
+            <Button
+              className={cn('detail__trailer', !item.trailerUrl && 'detail__trailer--disabled')}
+              variant="accent"
+              href={item.trailerUrl}
+              target="_blank"
+              disabled={!item.trailerUrl}
+            >
+              {item.trailerUrl ? 'Watch Trailer' : 'No trailer yet'}
+            </Button>
           </div>
         </div>
       </DetailHero>
