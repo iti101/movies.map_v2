@@ -86,7 +86,8 @@ export default function Reviews({ item }) {
       </div>
 
       <StatusCopy
-        status={status === 'loading' ? 'loading' : reviews.length === 0 ? 'empty' : 'success'}
+        status={status}
+        items={reviews}
         loading="Loading reviews…"
         empty="No reviews yet."
         className="detail__text"

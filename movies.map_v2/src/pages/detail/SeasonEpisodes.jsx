@@ -45,8 +45,9 @@ export default function SeasonEpisodes({ showId, seasons }) {
       }
     >
       <StatusCopy
-        status={status === 'success' && episodes.length === 0 ? 'empty' : status}
+        status={status}
         error={error}
+        items={episodes}
         loading="Loading episodes…"
         empty="No episodes listed for this season."
         className={status === 'error' ? 'detail__status' : 'detail__text'}

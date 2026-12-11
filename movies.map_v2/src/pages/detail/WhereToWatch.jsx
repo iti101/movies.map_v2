@@ -8,6 +8,7 @@ import {
   watchRegionName,
 } from '../../API/tmdb.js'
 import MediaImage from '../../components/MediaImage.jsx'
+import StatusCopy from '../../components/StatusCopy.jsx'
 import { useAsync } from '../../hooks/useAsync.js'
 import { DetailSelect, Section } from './bits.jsx'
 
@@ -43,9 +44,12 @@ export default function WhereToWatch({ title, watchByRegion }) {
         </DetailSelect>
       }
     >
-      {providers.length === 0 ? (
-        <p className="detail__text">No streaming, rent, or buy options listed for {country}.</p>
-      ) : (
+      <StatusCopy
+        items={providers}
+        empty={`No streaming, rent, or buy options listed for ${country}.`}
+        className="detail__text"
+      />
+      {providers.length > 0 && (
         <>
           <ul className="detail__providers">
             {providers.map((provider) => {
