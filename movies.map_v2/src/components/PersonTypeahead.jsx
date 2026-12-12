@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { searchPeople } from '../API/tmdb.js'
 import { useAsync } from '../hooks/useAsync.js'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js'
+import Button from './Button.jsx'
 import Field from './Field.jsx'
 import { fieldClass } from './field-class.js'
 import StatusCopy from './StatusCopy.jsx'
@@ -40,14 +41,17 @@ export default function PersonTypeahead({ value, query, onQueryChange, onSelect,
       {value ? (
         <div className={fieldClass('pill', 'typeahead__picked')}>
           <span>{value.name}</span>
-          <button
-            type="button"
+          <Button
+            variant="icon"
+            round
             className="typeahead__clear"
+            color="text-muted"
+            fontSize="1.25rem"
             onClick={onClear}
             aria-label={`Clear ${value.name}`}
           >
             ×
-          </button>
+          </Button>
         </div>
       ) : (
         <>

@@ -123,14 +123,19 @@ function Watchlist({ active, onBack, onSelect, onFindTitle }) {
               items={activeList.items}
               onSelect={onSelect}
               renderExtra={(item) => (
-                <button
-                  type="button"
+                <Button
+                  variant="icon"
+                  round
                   className="watchlist__remove"
+                  color="#f4f6f8"
+                  background="rgba(20, 20, 20, 0.72)"
+                  hoverBackground="rgba(20, 20, 20, 0.9)"
+                  fontSize="1.25rem"
                   aria-label={`Remove ${item.title} from ${activeList.name}`}
                   onClick={() => removeItem(activeList.id, item)}
                 >
                   ×
-                </button>
+                </Button>
               )}
             />
           )}
