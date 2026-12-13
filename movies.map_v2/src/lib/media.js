@@ -25,15 +25,21 @@ export function sameMedia(a, b) {
   )
 }
 
-export const SEARCH_TYPES = [
-  { id: 'all', label: 'All' },
-  { id: 'movie', label: 'Movies' },
-  { id: 'tv', label: 'TV' },
-  { id: 'person', label: 'People' },
-]
+const MEDIA_TYPE_OPTIONS = {
+  all: { id: 'all', label: 'All' },
+  movie: { id: 'movie', label: 'Movies' },
+  tv: { id: 'tv', label: 'TV' },
+  person: { id: 'person', label: 'People' },
+}
 
-export const RANDOMIZER_TYPES = [
-  { id: 'movie', label: 'Movies' },
-  { id: 'tv', label: 'TV' },
-  { id: 'all', label: 'All' },
-]
+function typeChips(...ids) {
+  return ids.map((id) => MEDIA_TYPE_OPTIONS[id])
+}
+
+/** Search chips: All first, plus People. Randomizer: Movies first, no People. */
+export const SEARCH_TYPES = typeChips('all', 'movie', 'tv', 'person')
+export const RANDOMIZER_TYPES = typeChips('movie', 'tv', 'all')
+
+export function mediaTypeLabel(id, fallback = MEDIA_TYPE_OPTIONS.movie.label) {
+  return MEDIA_TYPE_OPTIONS[id]?.label ?? fallback
+}

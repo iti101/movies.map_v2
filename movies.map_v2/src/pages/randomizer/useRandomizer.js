@@ -3,7 +3,7 @@ import { discoverTmdb } from '../../API/tmdb.js'
 import { useGenres } from '../../hooks/useGenres.js'
 import { useTask } from '../../hooks/useTask.js'
 import { toggleById, uniqueBy } from '../../lib/list.js'
-import { mediaKey, RANDOMIZER_TYPES } from '../../lib/media.js'
+import { mediaKey, mediaTypeLabel } from '../../lib/media.js'
 import { randomInt, shuffle } from '../../lib/shuffle.js'
 
 export const STEPS = [
@@ -42,10 +42,6 @@ const MAX_RANDOM_PAGE = 20
 function namesList(list, empty = 'Any') {
   if (!list.length) return empty
   return list.map((entry) => entry.name).join(', ')
-}
-
-function typeLabel(type) {
-  return RANDOMIZER_TYPES.find((option) => option.id === type)?.label ?? 'Movies'
 }
 
 export function useRandomizer() {
@@ -182,7 +178,7 @@ export function useRandomizer() {
   }
 
   function stepSummary(stepId) {
-    if (stepId === 'type') return typeLabel(type)
+    if (stepId === 'type') return mediaTypeLabel(type)
     if (stepId === 'want') return namesList(activeWant, 'Open to anything')
     if (stepId === 'avoid') return namesList(activeAvoid, 'Nothing excluded')
     if (stepId === 'person') return person?.name || 'No one specific'
