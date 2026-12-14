@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   WATCHLISTS_CHANGED,
+  addToWatchlist,
   createList as storeCreateList,
   deleteList as storeDeleteList,
   getLists,
+  hasTitle,
   removeFromList,
 } from '../API/watchlist.js'
 import { WatchlistContext } from './watchlist-context.js'
 
 export function WatchlistProvider({ userId, children }) {
   const [lists, setLists] = useState(() => getLists(userId))
-  const [activeListId, setActiveListId] = useState(
-    () => getLists(userId)[0]?.id ?? null,
-  )
+  const [activeListId, setActiveListId] = useState(() => lists[0]?.id ?? null)
 
   useEffect(() => {
     function refresh() {
@@ -36,6 +36,13 @@ export function WatchlistProvider({ userId, children }) {
       activeList,
       activeListId,
       setActiveListId,
+      isSaved(item) {
+        return hasTitle(lists, item)
+      },
+      addItem(item) {
+        if (userId == null) return null
+        return addToWatchlist(userId, item)
+      },
       removeItem(listId, item) {
         removeFromList(userId, listId, item)
       },

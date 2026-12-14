@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useEscape } from '../hooks/useEscape.js'
+import { cx } from '../lib/cx.js'
+import { scrollToSection } from '../scrollToSection.js'
 import Button from './Button.jsx'
 import './NavBar.css'
 import loginIcon from '../assets/login_opsz24.svg'
@@ -24,25 +27,15 @@ function NavBar({ isLoggedIn, theme, onToggleAuth, onToggleTheme, onNavigate, on
   const authLabel = isLoggedIn ? 'Log out' : 'Log in'
   const authIcon = isLoggedIn ? logoutIcon : loginIcon
 
-  useEffect(() => {
-    function onKeyDown(event) {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
 
-  function closeMenu() {
-    setMenuOpen(false)
-  }
+  useEscape(menuOpen, closeMenu)
 
   function goTo(sectionId) {
     closeMenu()
     onNavigate?.(sectionId)
     // Defer scroll so the overlay unmounts first
-    window.setTimeout(() => {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
-    }, 0)
+    window.setTimeout(() => scrollToSection(sectionId), 0)
   }
 
   /** Logged out: menu item logs you in. Logged in: opens the watchlist. */
@@ -59,7 +52,7 @@ function NavBar({ isLoggedIn, theme, onToggleAuth, onToggleTheme, onNavigate, on
     <>
       <header className="navbar">
         <button
-          className={`navbar-hamburger${menuOpen ? ' is-open' : ''}`}
+          className={cx('navbar-hamburger', menuOpen && 'is-open')}
           type="button"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
@@ -96,7 +89,7 @@ function NavBar({ isLoggedIn, theme, onToggleAuth, onToggleTheme, onNavigate, on
 
       <nav
         id="main-menu"
-        className={`navbar-menu${menuOpen ? ' is-open' : ''}`}
+        className={cx('navbar-menu', menuOpen && 'is-open')}
         aria-label="Main"
         hidden={!menuOpen}
       >

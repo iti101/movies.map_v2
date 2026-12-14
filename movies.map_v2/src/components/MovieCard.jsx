@@ -1,4 +1,5 @@
 import { getImageUrl, MEDIA_LABELS } from '../API/tmdb.js'
+import { cx } from '../lib/cx.js'
 import './MovieCard.css'
 
 function MovieCard({ item, onSelect, className = '', children }) {
@@ -7,7 +8,7 @@ function MovieCard({ item, onSelect, className = '', children }) {
   const subtitle = year || MEDIA_LABELS[item.mediaType] || item.mediaType
 
   return (
-    <li className={['movie-card', className].filter(Boolean).join(' ')}>
+    <li className={cx('movie-card', className)}>
       <button type="button" className="movie-card__open" onClick={() => onSelect?.(item)}>
         {posterUrl ? (
           <img

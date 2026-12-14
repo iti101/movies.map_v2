@@ -2,48 +2,34 @@ import { useEffect, useState } from 'react'
 import Button from '../components/Button.jsx'
 import DidYouMean from '../components/DidYouMean.jsx'
 import MovieCard from '../components/MovieCard.jsx'
+import SearchStatus from '../components/SearchStatus.jsx'
 import { getSearchLabel, getSearchSuggestion, searchTmdbAll } from '../API/tmdb.js'
 import './SearchResultsPage.css'
 
-/**
- * Full-screen “See all” overlay. Shows the first page immediately, then
- * replaces it with up to 10 TMDB pages. If that deeper fetch fails, keep the seed.
- */
-function SearchResultsPage({ search, onBack, onSelect }) {
-  const [activeSearch, setActiveSearch] = useState(search)
-  const seeded = activeSearch.results ?? []
-  const [results, setResults] = useState(seeded)
-  const [status, setStatus] = useState(seeded.length ? 'success' : 'loading')
+function ResultsBody({ search, onSelect, onSuggestion }) {
+  const preseeded = search.results ?? []
+  const [results, setResults] = useState(preseeded)
+  const [status, setStatus] = useState(preseeded.length ? 'success' : 'loading')
   const [error, setError] = useState('')
   const [suggestion, setSuggestion] = useState('')
 
   useEffect(() => {
-    setActiveSearch(search)
-  }, [search])
-
-  useEffect(() => {
     let cancelled = false
-    const preseeded = activeSearch.results ?? []
-
-    setResults(preseeded)
-    setStatus(preseeded.length ? 'success' : 'loading')
-    setError('')
-    setSuggestion('')
 
     searchTmdbAll({
-      query: activeSearch.query,
-      type: activeSearch.type,
-      year: activeSearch.year,
-      genre: activeSearch.genre,
+      query: search.query,
+      type: search.type,
+      year: search.year,
+      genre: search.genre,
     })
       .then(async (items) => {
         if (cancelled) return
         setResults(items)
         setStatus(items.length === 0 ? 'empty' : 'success')
         const nextSuggestion = await getSearchSuggestion({
-          query: activeSearch.query,
-          type: activeSearch.type,
-          year: activeSearch.year,
+          query: search.query,
+          type: search.type,
+          year: search.year,
           items,
         })
         if (!cancelled) setSuggestion(nextSuggestion ?? '')
@@ -54,10 +40,12 @@ function SearchResultsPage({ search, onBack, onSelect }) {
         setError(err.message || 'Something went wrong.')
       })
 
-    return () => { cancelled = true }
-  }, [activeSearch])
+    return () => {
+      cancelled = true
+    }
+  }, [search, preseeded.length])
 
-  const label = getSearchLabel(activeSearch)
+  const label = getSearchLabel(search)
   const count = results.length
   const summary =
     count > 0
@@ -65,43 +53,51 @@ function SearchResultsPage({ search, onBack, onSelect }) {
       : `Results for “${label}”`
 
   return (
+    <>
+      <header className="results-page__header">
+        <h1 className="results-page__title">Results</h1>
+        <p className="results-page__query">{summary}</p>
+      </header>
+
+      <SearchStatus status={status} error={error} label={label} />
+
+      {(status === 'empty' || status === 'success') && (
+        <DidYouMean suggestion={suggestion} onAccept={onSuggestion} />
+      )}
+
+      {count > 0 && (
+        <ul className="search-grid results-page__grid">
+          {results.map((item) => (
+            <MovieCard key={`${item.mediaType}-${item.id}`} item={item} onSelect={onSelect} />
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+/**
+ * Full-screen “See all” overlay. Shows the first page immediately, then
+ * replaces it with up to 10 TMDB pages. If that deeper fetch fails, keep the seed.
+ */
+function SearchResultsPage({ search, onBack, onSelect }) {
+  const [activeSearch, setActiveSearch] = useState(search)
+  const searchKey = `${activeSearch.query}|${activeSearch.type}|${activeSearch.year}|${activeSearch.genre?.id ?? ''}`
+
+  return (
     <main className="results-page">
       <div className="results-page__inner">
         <Button className="results-page__back" onClick={onBack}>
           Back
         </Button>
-
-        <header className="results-page__header">
-          <h1 className="results-page__title">Results</h1>
-          <p className="results-page__query">{summary}</p>
-        </header>
-
-        {status === 'loading' && <p className="search-message">Searching…</p>}
-
-        {status === 'error' && (
-          <p className="search-message search-message-error">{error}</p>
-        )}
-
-        {status === 'empty' && (
-          <p className="search-message">No results found for “{label}”.</p>
-        )}
-
-        {(status === 'empty' || status === 'success') && (
-          <DidYouMean
-            suggestion={suggestion}
-            onAccept={(nextQuery) =>
-              setActiveSearch({ ...activeSearch, query: nextQuery, results: [] })
-            }
-          />
-        )}
-
-        {count > 0 && (
-          <ul className="search-grid results-page__grid">
-            {results.map((item) => (
-              <MovieCard key={`${item.mediaType}-${item.id}`} item={item} onSelect={onSelect} />
-            ))}
-          </ul>
-        )}
+        <ResultsBody
+          key={searchKey}
+          search={activeSearch}
+          onSelect={onSelect}
+          onSuggestion={(nextQuery) =>
+            setActiveSearch({ ...activeSearch, query: nextQuery, results: [] })
+          }
+        />
       </div>
     </main>
   )

@@ -2,16 +2,12 @@ import { useEffect, useState } from 'react'
 import Button from '../components/Button.jsx'
 import DidYouMean from '../components/DidYouMean.jsx'
 import MovieCard from '../components/MovieCard.jsx'
+import SearchStatus from '../components/SearchStatus.jsx'
 import { applySearchFilters, fetchTmdbPage, getSearchLabel, getSearchSuggestion, isValidYear, loadGenres } from '../API/tmdb.js'
 import searchIcon from '../assets/search_opsz24.svg'
+import { SEARCH_TYPE_OPTIONS } from '../constants/mediaTypes.js'
+import { cx } from '../lib/cx.js'
 import './SearchSection.css'
-
-const TYPE_OPTIONS = [
-  { id: 'all', label: 'All' },
-  { id: 'movie', label: 'Movies' },
-  { id: 'tv', label: 'TV' },
-  { id: 'person', label: 'People' },
-]
 
 /**
  * Search snap-page: one TMDB page of posters plus chips.
@@ -36,10 +32,7 @@ function SearchSection({ onSeeAll, onSelect }) {
   const yearFilter = releaseDateOn && isValidYear(year) ? year : ''
 
   useEffect(() => {
-    if (!genreOn || filtersDisabled) {
-      setGenres([])
-      return
-    }
+    if (!genreOn || filtersDisabled) return undefined
 
     // Ignore late responses if the chip/type changed before the request finished.
     let cancelled = false
@@ -49,6 +42,8 @@ function SearchSection({ onSeeAll, onSelect }) {
 
     return () => { cancelled = true }
   }, [genreOn, filtersDisabled, type])
+
+  const visibleGenres = genreOn && !filtersDisabled ? genres : []
 
   async function runSearch(nextQuery = query) {
     const trimmed = nextQuery.trim()
@@ -144,7 +139,7 @@ function SearchSection({ onSeeAll, onSelect }) {
   const searchLabel = getSearchLabel({ query: searchedQuery, year: yearFilter })
 
   return (
-    <div className={`search-section${hasResults || status === 'empty' ? ' search-section--has-results' : ''}`}>
+    <div className={cx('search-section', (hasResults || status === 'empty') && 'search-section--has-results')}>
       <h2 className="search-title">Search</h2>
 
       <form className="search-form" onSubmit={handleSubmit} role="search">
@@ -173,7 +168,7 @@ function SearchSection({ onSeeAll, onSelect }) {
         </div>
 
         <div className="search-chips">
-          {TYPE_OPTIONS.map((option) => (
+          {SEARCH_TYPE_OPTIONS.map((option) => (
             <Button
               key={option.id}
               active={type === option.id}
@@ -212,7 +207,7 @@ function SearchSection({ onSeeAll, onSelect }) {
 
         {genreOn && (
           <div className="search-genres">
-            {genres.map((genre) => (
+            {visibleGenres.map((genre) => (
               <Button
                 key={genre.id}
                 active={selectedGenre?.id === genre.id}
@@ -228,15 +223,7 @@ function SearchSection({ onSeeAll, onSelect }) {
       </form>
 
       <div className="search-results" aria-live="polite">
-        {status === 'loading' && <p className="search-message">Searching…</p>}
-
-        {status === 'error' && (
-          <p className="search-message search-message-error">{error}</p>
-        )}
-
-        {status === 'empty' && (
-          <p className="search-message">No results found for “{searchLabel}”.</p>
-        )}
+        <SearchStatus status={status} error={error} label={searchLabel} />
 
         {(status === 'empty' || status === 'success') && (
           <DidYouMean suggestion={suggestion} onAccept={handleAcceptSuggestion} />

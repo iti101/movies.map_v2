@@ -1,6 +1,7 @@
-function Select({ className = '', ariaLabel, value, onChange, options }) {
+function Select({ id, className = '', ariaLabel, value, onChange, options }) {
   return (
     <select
+      id={id}
       className={className}
       aria-label={ariaLabel}
       value={value}

@@ -1,14 +1,10 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { discoverTmdb, loadGenres, searchPeople } from '../API/tmdb.js'
 import Button from '../components/Button.jsx'
 import MovieCard from '../components/MovieCard.jsx'
+import { RANDOMIZER_TYPE_OPTIONS } from '../constants/mediaTypes.js'
+import { cx } from '../lib/cx.js'
 import './Randomizer.css'
-
-const TYPE_OPTIONS = [
-  { id: 'movie', label: 'Movies' },
-  { id: 'tv', label: 'TV' },
-  { id: 'all', label: 'All' },
-]
 
 const STEPS = [
   {
@@ -59,12 +55,83 @@ function namesList(list, empty = 'Any') {
 }
 
 function typeLabel(type) {
-  return TYPE_OPTIONS.find((option) => option.id === type)?.label ?? 'Movies'
+  return RANDOMIZER_TYPE_OPTIONS.find((option) => option.id === type)?.label ?? 'Movies'
+}
+
+function PersonMatches({ query, onSelect }) {
+  const [matches, setMatches] = useState([])
+  const [status, setStatus] = useState('loading')
+  const [dismissed, setDismissed] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      searchPeople(query)
+        .then((next) => {
+          if (cancelled) return
+          setMatches(next)
+          setStatus(next.length ? 'ready' : 'empty')
+        })
+        .catch(() => {
+          if (cancelled) return
+          setMatches([])
+          setStatus('empty')
+        })
+    }, 280)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [query])
+
+  useEffect(() => {
+    function onPointerDown(event) {
+      if (!event.target.closest('.randomizer__person')) setDismissed(true)
+    }
+    window.addEventListener('pointerdown', onPointerDown)
+    return () => window.removeEventListener('pointerdown', onPointerDown)
+  }, [])
+
+  if (dismissed) return null
+
+  return (
+    <>
+      {status === 'loading' && <p className="randomizer__person-hint">Searching…</p>}
+      {status === 'empty' && <p className="randomizer__person-hint">No people found.</p>}
+      {matches.length > 0 && (
+        <ul className="randomizer__person-matches" role="listbox">
+          {matches.map((match) => (
+            <li key={match.id}>
+              <button type="button" role="option" onClick={() => onSelect(match)}>
+                {match.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+function GenreChipRow({ genres, selected, onToggle, idPrefix }) {
+  return (
+    <div className="randomizer__genre-row">
+      {genres.map((genre) => (
+        <Button
+          key={`${idPrefix}-${genre.id}`}
+          active={selected.some((entry) => entry.id === genre.id)}
+          onClick={() => onToggle(genre)}
+        >
+          {genre.name}
+        </Button>
+      ))}
+    </div>
+  )
 }
 
 function Randomizer({ onSelect }) {
   const personFieldId = useId()
-  const personBoxRef = useRef(null)
 
   const [stepIndex, setStepIndex] = useState(0)
   const [phase, setPhase] = useState('setup')
@@ -74,19 +141,17 @@ function Randomizer({ onSelect }) {
   const [avoidGenres, setAvoidGenres] = useState([])
   const [personQuery, setPersonQuery] = useState('')
   const [person, setPerson] = useState(null)
-  const [personMatches, setPersonMatches] = useState([])
-  const [personStatus, setPersonStatus] = useState('idle')
   const [pool, setPool] = useState([])
   const [index, setIndex] = useState(0)
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
+  const [appliedFilters, setAppliedFilters] = useState('')
 
   const step = STEPS[stepIndex]
   const isLastStep = stepIndex === STEPS.length - 1
   const pick = pool[index] ?? null
   const canBrowse = pool.length > 1
   const hasResult = phase === 'result' && Boolean(pick)
-
   useEffect(() => {
     let cancelled = false
     loadGenres(type)
@@ -111,59 +176,17 @@ function Randomizer({ onSelect }) {
     }
   }, [type])
 
-  useEffect(() => {
+  const filterKey = `${type}|${wantGenres.map((genre) => genre.id).join(',')}|${avoidGenres
+    .map((genre) => genre.id)
+    .join(',')}|${person?.id ?? ''}`
+  if (appliedFilters !== filterKey) {
+    setAppliedFilters(filterKey)
     setPool([])
     setIndex(0)
     setStatus('idle')
     setError('')
     setPhase('setup')
-  }, [type, wantGenres, avoidGenres, person])
-
-  useEffect(() => {
-    if (person) {
-      setPersonMatches([])
-      setPersonStatus('idle')
-      return undefined
-    }
-
-    const trimmed = personQuery.trim()
-    if (trimmed.length < 2) {
-      setPersonMatches([])
-      setPersonStatus('idle')
-      return undefined
-    }
-
-    let cancelled = false
-    setPersonStatus('loading')
-    const timer = window.setTimeout(() => {
-      searchPeople(trimmed)
-        .then((matches) => {
-          if (cancelled) return
-          setPersonMatches(matches)
-          setPersonStatus(matches.length ? 'ready' : 'empty')
-        })
-        .catch(() => {
-          if (cancelled) return
-          setPersonMatches([])
-          setPersonStatus('empty')
-        })
-    }, 280)
-
-    return () => {
-      cancelled = true
-      window.clearTimeout(timer)
-    }
-  }, [personQuery, person])
-
-  useEffect(() => {
-    function onPointerDown(event) {
-      if (!personBoxRef.current?.contains(event.target)) {
-        setPersonMatches([])
-      }
-    }
-    window.addEventListener('pointerdown', onPointerDown)
-    return () => window.removeEventListener('pointerdown', onPointerDown)
-  }, [])
+  }
 
   async function roll() {
     setStatus('loading')
@@ -248,8 +271,6 @@ function Randomizer({ onSelect }) {
   function clearPerson() {
     setPerson(null)
     setPersonQuery('')
-    setPersonMatches([])
-    setPersonStatus('idle')
   }
 
   function stepSummary(stepId) {
@@ -261,7 +282,7 @@ function Randomizer({ onSelect }) {
   }
 
   return (
-    <div className={`randomizer${hasResult ? ' randomizer--has-pick' : ''}`}>
+    <div className={cx('randomizer', hasResult && 'randomizer--has-pick')}>
       <header className="randomizer__intro">
         <h2 className="randomizer__title">Randomizer</h2>
         <p className="randomizer__lead">
@@ -279,13 +300,11 @@ function Randomizer({ onSelect }) {
             <button
               key={entry.id}
               type="button"
-              className={[
+              className={cx(
                 'randomizer__step',
                 current && 'randomizer__step--current',
                 done && 'randomizer__step--done',
-              ]
-                .filter(Boolean)
-                .join(' ')}
+              )}
               onClick={() => goToStep(index)}
               aria-current={current ? 'step' : undefined}
             >
@@ -315,7 +334,7 @@ function Randomizer({ onSelect }) {
           <div className="randomizer__choices">
             {step.id === 'type' && (
               <div className="randomizer__chips">
-                {TYPE_OPTIONS.map((option) => (
+                {RANDOMIZER_TYPE_OPTIONS.map((option) => (
                   <Button
                     key={option.id}
                     active={type === option.id}
@@ -328,35 +347,25 @@ function Randomizer({ onSelect }) {
             )}
 
             {step.id === 'want' && (
-              <div className="randomizer__genre-row">
-                {genres.map((genre) => (
-                  <Button
-                    key={`want-${genre.id}`}
-                    active={wantGenres.some((entry) => entry.id === genre.id)}
-                    onClick={() => handleWant(genre)}
-                  >
-                    {genre.name}
-                  </Button>
-                ))}
-              </div>
+              <GenreChipRow
+                genres={genres}
+                selected={wantGenres}
+                onToggle={handleWant}
+                idPrefix="want"
+              />
             )}
 
             {step.id === 'avoid' && (
-              <div className="randomizer__genre-row">
-                {genres.map((genre) => (
-                  <Button
-                    key={`avoid-${genre.id}`}
-                    active={avoidGenres.some((entry) => entry.id === genre.id)}
-                    onClick={() => handleAvoid(genre)}
-                  >
-                    {genre.name}
-                  </Button>
-                ))}
-              </div>
+              <GenreChipRow
+                genres={genres}
+                selected={avoidGenres}
+                onToggle={handleAvoid}
+                idPrefix="avoid"
+              />
             )}
 
             {step.id === 'person' && (
-              <div className="randomizer__person" ref={personBoxRef}>
+              <div className="randomizer__person">
                 {person ? (
                   <div className="randomizer__person-picked">
                     <span>{person.name}</span>
@@ -381,30 +390,15 @@ function Randomizer({ onSelect }) {
                       aria-label="Filter by actor or director"
                       autoComplete="off"
                     />
-                    {personStatus === 'loading' && (
-                      <p className="randomizer__person-hint">Searching…</p>
-                    )}
-                    {personStatus === 'empty' && personQuery.trim().length >= 2 && (
-                      <p className="randomizer__person-hint">No people found.</p>
-                    )}
-                    {personMatches.length > 0 && (
-                      <ul className="randomizer__person-matches" role="listbox">
-                        {personMatches.map((match) => (
-                          <li key={match.id}>
-                            <button
-                              type="button"
-                              role="option"
-                              onClick={() => {
-                                setPerson(match)
-                                setPersonQuery(match.name)
-                                setPersonMatches([])
-                              }}
-                            >
-                              {match.name}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
+                    {personQuery.trim().length >= 2 && (
+                      <PersonMatches
+                        key={personQuery.trim()}
+                        query={personQuery.trim()}
+                        onSelect={(match) => {
+                          setPerson(match)
+                          setPersonQuery(match.name)
+                        }}
+                      />
                     )}
                   </>
                 )}

@@ -47,24 +47,28 @@ Without the key, `src/API/tmdb.js` throws:
 
 ## Architecture
 
-There is no router. `src/App.jsx` owns session-ish state and the three snap sections; the “See all” results view is an overlay, not a route.
+There is no router. `src/App.jsx` owns session and theme; overlays (results, detail, watchlist) are history.pushState views, not routes.
 
 ```
 App
-├── NavBar              theme + localStorage auth stub + section menu
+├── NavBar
 ├── main.snap-container
 │   ├── #home           Typewriter intro
 │   ├── #search         SearchSection (first TMDB page)
-│   └── #randomizer     placeholder copy only
-└── SearchResultsPage   overlay when “See all” is open
+│   └── #randomizer     guided pick
+├── SearchResultsPage   overlay when “See all” is open
+├── Watchlist           overlay when logged in
+└── DetailPage          overlay for a movie, show, or person
 ```
 
 | Concern | Where it lives |
 | --- | --- |
-| Theme + auth stub | `src/App.jsx`, applied to `<html data-theme>` |
-| TMDB HTTP + filters | `src/API/tmdb.js` |
+| Theme + Novi session | `src/App.jsx`, applied to `<html data-theme>` |
+| Overlay history | `src/hooks/useAppOverlays.js` |
+| TMDB HTTP | `src/API/tmdb.js` (barrel over `src/API/tmdb/`) |
 | First-page search UI | `src/pages/SearchSection.jsx` |
 | Multi-page results overlay | `src/pages/SearchResultsPage.jsx` |
+| Title / person detail | `src/pages/DetailPage.jsx` + `src/pages/detail/` |
 | Shared buttons | `src/components/Button.jsx` |
 | Smooth scroll helper | `src/scrollToSection.js` |
 

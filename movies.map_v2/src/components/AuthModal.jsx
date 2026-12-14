@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import Button from './Button.jsx'
 import { createAccount, login } from '../API/novi.js'
+import { useEscape } from '../hooks/useEscape.js'
+import { useLockBodyScroll } from '../hooks/useLockBodyScroll.js'
+import Button from './Button.jsx'
 import visibilityIcon from '../assets/visibility_opsz24.svg'
 import visibilityOffIcon from '../assets/visibility_off_opsz24.svg'
 import './AuthModal.css'
@@ -66,6 +68,13 @@ function isStrongPassword(password) {
 }
 
 function AuthModal({ open, onClose, onAuthenticated }) {
+  useLockBodyScroll(open)
+  useEscape(open, onClose)
+  if (!open) return null
+  return <AuthDialog onClose={onClose} onAuthenticated={onAuthenticated} />
+}
+
+function AuthDialog({ onClose, onAuthenticated }) {
   const titleId = useId()
   const emailId = useId()
   const passwordId = useId()
@@ -81,32 +90,8 @@ function AuthModal({ open, onClose, onAuthenticated }) {
   const isSignIn = mode === 'signin'
 
   useEffect(() => {
-    if (!open) return undefined
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    function onKeyDown(event) {
-      if (event.key === 'Escape') onClose()
-    }
-
-    window.addEventListener('keydown', onKeyDown)
     window.setTimeout(() => firstFieldRef.current?.focus(), 0)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [open, mode, onClose])
-
-  useEffect(() => {
-    if (!open) {
-      setMode('signin')
-      setForm(INITIAL_FORM)
-      setError('')
-      setSubmitting(false)
-    }
-  }, [open])
+  }, [mode])
 
   function updateField(field) {
     return (event) => {
@@ -165,8 +150,6 @@ function AuthModal({ open, onClose, onAuthenticated }) {
       setSubmitting(false)
     }
   }
-
-  if (!open) return null
 
   return (
     <div className="auth-overlay" onClick={onClose}>

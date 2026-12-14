@@ -114,7 +114,7 @@ export function loadSession() {
     return { isLoggedIn: false, token: null, user: null }
   }
 
-  let user = null
+  let user
   try {
     user = JSON.parse(localStorage.getItem(USER_KEY) || 'null')
   } catch {

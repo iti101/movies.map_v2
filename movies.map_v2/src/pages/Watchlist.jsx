@@ -4,6 +4,7 @@ import MovieCard from '../components/MovieCard.jsx'
 import Select from '../components/Select.jsx'
 import WatchlistModal from '../components/WatchlistModal.jsx'
 import { useWatchlist } from '../context/watchlist-context.js'
+import { cx } from '../lib/cx.js'
 import './Watchlist.css'
 
 function Watchlist({ onBack, onSelect, onFindTitle }) {
@@ -104,7 +105,7 @@ function Watchlist({ onBack, onSelect, onFindTitle }) {
 
               <button
                 type="button"
-                className={`watchlist__delete${confirmDelete ? ' watchlist__delete--confirm' : ''}`}
+                className={cx('watchlist__delete', confirmDelete && 'watchlist__delete--confirm')}
                 onClick={handleDeleteList}
                 onBlur={() => setConfirmDelete(false)}
               >
