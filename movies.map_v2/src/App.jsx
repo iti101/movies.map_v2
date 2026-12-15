@@ -33,7 +33,7 @@ function AppShell() {
     dismissOverlays()
     scrollToSection('search')
     requestAnimationFrame(() => {
-      requestAnimationFrame(() => document.querySelector('.search-input')?.focus())
+      requestAnimationFrame(() => document.querySelector('#search input[type="search"]')?.focus())
     })
   }, [dismissOverlays])
 

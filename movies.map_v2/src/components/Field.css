@@ -53,6 +53,43 @@
   font-size: 0.9rem;
 }
 
+.ui-field-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 3.4rem;
+  padding: 0.35rem 0.35rem 0.35rem 1.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-control);
+}
+
+.ui-field-bar:focus-within {
+  border-color: var(--color-text-muted);
+}
+
+.ui-field-bar__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  outline: none;
+}
+
+.ui-field-bar__input::placeholder {
+  color: var(--color-placeholder);
+}
+
+.ui-field-bar__input::-webkit-search-cancel-button,
+.ui-field-bar__input::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
 .ui-field-password {
   position: relative;
 

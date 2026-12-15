@@ -47,16 +47,15 @@ function SearchSection({ onSeeAll, onSelect }) {
       <Display as="h2" size="hero">Search</Display>
 
       <form className="search-form" onSubmit={handleSubmit} role="search">
-        <div className="search-bar">
-          <input
-            className="search-input"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Movies, shows, people..."
-            aria-label="Search movies, shows, and people"
-            autoComplete="off"
-          />
+        <Field
+          variant="bar"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Movies, shows, people..."
+          aria-label="Search movies, shows, and people"
+          autoComplete="off"
+        >
           <Button
             className="search-submit"
             type="submit"
@@ -69,7 +68,7 @@ function SearchSection({ onSeeAll, onSelect }) {
           >
             <img src={searchIcon} alt="" className="search-submit-icon" />
           </Button>
-        </div>
+        </Field>
 
         <ChipRow
           items={SEARCH_TYPES}

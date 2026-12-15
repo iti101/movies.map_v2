@@ -80,8 +80,8 @@ App
 | Shared overlay / modal / chips | `src/components/` (`OverlayPage` owns the full-screen shell CSS; `OverlayHeader` is the title row; `ModalHeader` is the dialog title) |
 | Poster grids | `src/components/ResultGrid.css` (`.poster-grid`) |
 | Media frames | `.ui-media` / `.ui-media--poster` / `.ui-media--placeholder` |
-| Pill fields | `.ui-field` on year, select, typeahead |
-| Labeled fields | `Field` (`box`, `tall`, `area` textarea; `type="password"` adds show/hide) |
+| Pill fields | `.ui-field` on year, select, typeahead; `.ui-field-bar` on the search chrome |
+| Labeled fields | `Field` (`box`, `tall`, `area` textarea, `pill`, `bar`; `type="password"` adds show/hide) |
 
 TMDB GETs share an LRU cache and coalesce in-flight requests in `src/API/tmdb/client.js`. Overlay unmounts abort waiting on the result; the network response can still fill the cache. Search and Randomizer cancel the previous in-flight request when a newer one starts.
 
@@ -137,7 +137,7 @@ Novi JWT + profile are stored in `localStorage` (`noviToken`, `noviUser`). Watch
 | `color`, `background`, `hoverBackground` | — | CSS color, or a token name that becomes `var(--color-<name>)`. |
 | `font` | `'body'` | `'body'` → `--font-body`, `'display'` → `--font-display`. |
 
-`OverlayPage`, `OverlayHeader`, `Modal`, `ModalHeader`, `ChipRow`, `ResultGrid`, `MediaImage`, `SearchStatus`, `StatusCopy`, `Field`, and `PersonTypeahead` wrap the repeated overlay, dialog, chip, poster-grid, search-status, labeled-field, and actor-search patterns. Overlay screens share `.overlay-page__header` for the title, optional kicker, lede, and toolbar. Dialogs share `ModalHeader` for the title and optional subtitle; auth still uses `.auth-dialog` only for size and centering. ResultGrid always applies `.poster-grid`, year/select/typeahead share `.ui-field`, and loading / error / empty copy share `.ui-status` (form alerts add `role="alert"`; modal copy uses `.ui-status--compact`). `Field` owns boxed, tall, and textarea (`area`) controls for auth, new lists, and reviews. `MediaImage` always applies `.ui-media`; posters also get the 2:3 `.ui-media--poster` frame, missing paths share `.ui-media--placeholder`, and provider marks pass `kind="logo"`. Poster `<img>` tags send a TMDB `srcset` so cards can pick `w185` / `w342` / `w500` from the same path.
+`OverlayPage`, `OverlayHeader`, `Modal`, `ModalHeader`, `ChipRow`, `ResultGrid`, `MediaImage`, `SearchStatus`, `StatusCopy`, `Field`, and `PersonTypeahead` wrap the repeated overlay, dialog, chip, poster-grid, search-status, labeled-field, and actor-search patterns. Overlay screens share `.overlay-page__header` for the title, optional kicker, lede, and toolbar. Dialogs share `ModalHeader` for the title and optional subtitle; auth still uses `.auth-dialog` only for size and centering. ResultGrid always applies `.poster-grid`, year/select/typeahead share `.ui-field`, and loading / error / empty copy share `.ui-status` (form alerts add `role="alert"`; modal copy uses `.ui-status--compact`). `Field` owns boxed, tall, textarea (`area`), pill, and search-bar (`bar`) controls. `MediaImage` always applies `.ui-media`; posters also get the 2:3 `.ui-media--poster` frame, missing paths share `.ui-media--placeholder`, and provider marks pass `kind="logo"`. Poster `<img>` tags send a TMDB `srcset` so cards can pick `w185` / `w342` / `w500` from the same path.
 
 ## Constraints and known gaps
 

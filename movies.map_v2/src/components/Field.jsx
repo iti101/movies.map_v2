@@ -36,9 +36,11 @@ function PasswordInput({ id, className, ...props }) {
 
 /**
  * Text control. Pass `label` for the boxed modal layout; omit it for a
- * bare pill (search year, typeahead). `children` wraps a custom input.
+ * bare pill (search year, typeahead). `children` wraps a custom input,
+ * except on `bar`, where it is the trailing slot (search submit).
  * Default variant is boxed; `pill` is the compact rounded field; `area`
- * is a textarea. `type="password"` adds a show/hide toggle.
+ * is a textarea; `bar` is the composite search chrome.
+ * `type="password"` adds a show/hide toggle.
  */
 export default function Field({
   id,
@@ -50,6 +52,20 @@ export default function Field({
   type,
   ...props
 }) {
+  if (variant === 'bar') {
+    return (
+      <div className={cn('ui-field-bar', className)}>
+        <input
+          id={id}
+          className={cn('ui-field-bar__input', fieldClassName)}
+          type={type}
+          {...props}
+        />
+        {children}
+      </div>
+    )
+  }
+
   const Control = variant === 'area' ? 'textarea' : 'input'
   const classes = fieldClass(variant, label ? fieldClassName : cn(fieldClassName, className))
   const control =
