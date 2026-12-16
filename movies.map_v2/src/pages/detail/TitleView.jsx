@@ -4,7 +4,7 @@ import WatchlistButton from '../../components/WatchlistButton.jsx'
 import { cn, formatDate, formatRuntime } from '../../lib/format.js'
 import { uniqueBy } from '../../lib/list.js'
 import { mediaKey } from '../../lib/media.js'
-import { Cast, DetailHero, Facts, PeopleLinks, Rating, Related, Section } from './bits.jsx'
+import { Cast, DetailCopy, DetailHero, Facts, PeopleLinks, Rating, Related, Section } from './bits.jsx'
 import Reviews from './Reviews.jsx'
 import SeasonEpisodes from './SeasonEpisodes.jsx'
 import WhereToWatch from './WhereToWatch.jsx'
@@ -57,7 +57,7 @@ export default function TitleView({ item, onOpen }) {
       </DetailHero>
 
       <Section title="Storyline">
-        <p className="detail__text">{item.overview || 'No synopsis available yet.'}</p>
+        <DetailCopy text={item.overview} />
       </Section>
       <Cast people={people} onOpen={onOpen} />
       {isTv && <SeasonEpisodes showId={item.id} seasons={item.seasons ?? []} />}

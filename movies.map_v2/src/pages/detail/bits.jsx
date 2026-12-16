@@ -92,6 +92,15 @@ export function Section({ title, children, extra }) {
   )
 }
 
+/** Body copy with a shared empty fallback (storyline, biography, episode overview). */
+export function DetailCopy({
+  text,
+  fallback = 'No synopsis available yet.',
+  className = 'detail__text',
+}) {
+  return <p className={className}>{text || fallback}</p>
+}
+
 export function Cast({ people, onOpen }) {
   if (!people?.length) return null
   return (

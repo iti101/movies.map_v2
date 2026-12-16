@@ -4,7 +4,7 @@ import StatusCopy from '../../components/StatusCopy.jsx'
 import { cn, formatDate, formatRuntime, pluralize } from '../../lib/format.js'
 import { useAsync } from '../../hooks/useAsync.js'
 import { useEscape } from '../../hooks/useEscape.js'
-import { DetailSelect, Section } from './bits.jsx'
+import { DetailCopy, DetailSelect, Section } from './bits.jsx'
 
 function defaultSeasonNumber(seasons) {
   if (!seasons.length) return null
@@ -76,9 +76,7 @@ export default function SeasonEpisodes({ showId, seasons }) {
                   {meta && <span className="detail__episode-meta">{meta}</span>}
                 </button>
                 {isOpen && (
-                  <p className="detail__episode-overview">
-                    {episode.overview || 'No synopsis available yet.'}
-                  </p>
+                  <DetailCopy text={episode.overview} className="detail__episode-overview" />
                 )}
               </li>
             )
