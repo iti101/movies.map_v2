@@ -12,7 +12,7 @@ import SearchSection from './pages/SearchSection.jsx'
 import Watchlist from './pages/Watchlist.jsx'
 import { scrollToSection } from './scrollToSection.js'
 
-/** Pretend login flag. There is no account server — just 'true' in localStorage. */
+/** Restore the Novi JWT session from localStorage, or a logged-out stub. */
 function getStoredAuth() {
   return loadSession()
 }
@@ -31,7 +31,7 @@ function applyTheme(theme) {
 }
 
 /**
- * Shell for the three snap pages plus the optional “See all” overlay.
+ * Shell for the three snap pages plus results, detail, and watchlist overlays.
  * No React Router: overlay open/close is a history.pushState / popstate pair.
  */
 function App() {

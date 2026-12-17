@@ -118,7 +118,7 @@ export function loadSession() {
   try {
     user = JSON.parse(localStorage.getItem(USER_KEY) || 'null')
   } catch {
-    user = null
+    // Keep user as null when the stored profile is not valid JSON.
   }
 
   return { isLoggedIn: true, token, user }
@@ -134,6 +134,7 @@ export function clearSession() {
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(USER_KEY)
   localStorage.setItem(LOGGED_IN_KEY, 'false')
+  clearReviewsCache()
 }
 
 export async function login({ email, password }) {
@@ -229,8 +230,29 @@ function asList(data) {
   return []
 }
 
-export async function getReviewsForMedia(mediaType, mediaId, token) {
+const REVIEWS_TTL_MS = 30_000
+let reviewsCache = { token: null, list: null, at: 0 }
+
+function clearReviewsCache() {
+  reviewsCache = { token: null, list: null, at: 0 }
+}
+
+async function loadReviews(token) {
+  const now = Date.now()
+  if (
+    reviewsCache.list &&
+    reviewsCache.token === token &&
+    now - reviewsCache.at < REVIEWS_TTL_MS
+  ) {
+    return reviewsCache.list
+  }
   const list = asList(await request('/api/reviews', { token }))
+  reviewsCache = { token, list, at: now }
+  return list
+}
+
+export async function getReviewsForMedia(mediaType, mediaId, token) {
+  const list = await loadReviews(token)
   return list
     .filter(
       (review) => review.mediaType === mediaType && Number(review.mediaId) === Number(mediaId),
@@ -247,5 +269,7 @@ export async function createReview({ userId, mediaType, mediaId, text, rating },
   const trimmed = text?.trim()
   if (trimmed) body.text = trimmed
   if (rating > 0) body.rating = Number(rating)
-  return request('/api/reviews', { method: 'POST', body, token })
+  const created = await request('/api/reviews', { method: 'POST', body, token })
+  clearReviewsCache()
+  return created
 }

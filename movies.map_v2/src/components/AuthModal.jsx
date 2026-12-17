@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import Button from './Button.jsx'
 import { createAccount, login } from '../API/novi.js'
+import { useDialog } from '../hooks/useDialog.js'
 import visibilityIcon from '../assets/visibility_opsz24.svg'
 import visibilityOffIcon from '../assets/visibility_off_opsz24.svg'
+import Button from './Button.jsx'
 import './AuthModal.css'
 
 function EyeIcon({ slashed }) {
@@ -80,24 +81,13 @@ function AuthModal({ open, onClose, onAuthenticated }) {
 
   const isSignIn = mode === 'signin'
 
+  useDialog({ open, onClose })
+
   useEffect(() => {
     if (!open) return undefined
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    function onKeyDown(event) {
-      if (event.key === 'Escape') onClose()
-    }
-
-    window.addEventListener('keydown', onKeyDown)
-    window.setTimeout(() => firstFieldRef.current?.focus(), 0)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [open, mode, onClose])
+    const timer = window.setTimeout(() => firstFieldRef.current?.focus(), 0)
+    return () => window.clearTimeout(timer)
+  }, [open, mode])
 
   useEffect(() => {
     if (!open) {

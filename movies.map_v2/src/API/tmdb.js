@@ -22,7 +22,6 @@ const TMDB_GENRE = {
   tv: 'https://api.themoviedb.org/3/genre/tv/list',
 }
 
-export const POSTER_BASE = 'https://image.tmdb.org/t/p/w185'
 const IMAGE_BASE = 'https://image.tmdb.org/t/p'
 
 export const MEDIA_LABELS = {
@@ -173,11 +172,14 @@ export function applySearchFilters(items, { type, year, genre }) {
   return next
 }
 
-/** Shared fetch: non-OK HTTP becomes the user-facing “Movie search failed…” error. */
-async function fetchTmdbJson(url) {
+/** Shared fetch. Pass `message` when a page/genre load should not look like a search error. */
+async function fetchTmdbJson(
+  url,
+  message = 'Movie search failed. Check your API key and try again.',
+) {
   const response = await fetch(url)
   if (!response.ok) {
-    throw new Error('Movie search failed. Check your API key and try again.')
+    throw new Error(message)
   }
   return response.json()
 }
@@ -305,9 +307,7 @@ export async function loadGenres(type) {
   const endpoint = type === 'tv' ? TMDB_GENRE.tv : TMDB_GENRE.movie
   const url = new URL(endpoint)
   url.searchParams.set('api_key', getApiKey())
-  const response = await fetch(url)
-  if (!response.ok) throw new Error('Could not load genres.')
-  const data = await response.json()
+  const data = await fetchTmdbJson(url, 'Could not load genres.')
   return data.genres ?? []
 }
 
@@ -357,9 +357,7 @@ async function tmdbGet(path, params = {}) {
   for (const [key, value] of Object.entries(params)) {
     if (value != null && value !== '') url.searchParams.set(key, String(value))
   }
-  const response = await fetch(url)
-  if (!response.ok) throw new Error('Could not load this page. Try again.')
-  return response.json()
+  return fetchTmdbJson(url, 'Could not load this page. Try again.')
 }
 
 function clipUrl(video) {

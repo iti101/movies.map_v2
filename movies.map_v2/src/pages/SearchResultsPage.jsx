@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Button from '../components/Button.jsx'
-import DidYouMean from '../components/DidYouMean.jsx'
-import MovieCard from '../components/MovieCard.jsx'
+import ResultGrid from '../components/ResultGrid.jsx'
+import SearchStatus from '../components/SearchStatus.jsx'
 import { getSearchLabel, getSearchSuggestion, searchTmdbAll } from '../API/tmdb.js'
 import './SearchResultsPage.css'
 
@@ -76,31 +76,18 @@ function SearchResultsPage({ search, onBack, onSelect }) {
           <p className="results-page__query">{summary}</p>
         </header>
 
-        {status === 'loading' && <p className="search-message">Searching…</p>}
-
-        {status === 'error' && (
-          <p className="search-message search-message-error">{error}</p>
-        )}
-
-        {status === 'empty' && (
-          <p className="search-message">No results found for “{label}”.</p>
-        )}
-
-        {(status === 'empty' || status === 'success') && (
-          <DidYouMean
-            suggestion={suggestion}
-            onAccept={(nextQuery) =>
-              setActiveSearch({ ...activeSearch, query: nextQuery, results: [] })
-            }
-          />
-        )}
+        <SearchStatus
+          status={status}
+          error={error}
+          label={label}
+          suggestion={suggestion}
+          onAcceptSuggestion={(nextQuery) =>
+            setActiveSearch({ ...activeSearch, query: nextQuery, results: [] })
+          }
+        />
 
         {count > 0 && (
-          <ul className="search-grid results-page__grid">
-            {results.map((item) => (
-              <MovieCard key={`${item.mediaType}-${item.id}`} item={item} onSelect={onSelect} />
-            ))}
-          </ul>
+          <ResultGrid items={results} onSelect={onSelect} className="results-page__grid" />
         )}
       </div>
     </main>

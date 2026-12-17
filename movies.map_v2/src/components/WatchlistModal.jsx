@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useWatchlist } from '../context/watchlist-context.js'
+import { useDialog } from '../hooks/useDialog.js'
+import Button from './Button.jsx'
 import './WatchlistModal.css'
 
 function WatchlistModal({ isOpen, onClose }) {
@@ -7,27 +9,15 @@ function WatchlistModal({ isOpen, onClose }) {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    if (!isOpen) return undefined
-
-    function onKeyDown(event) {
-      if (event.key !== 'Escape') return
-      setName('')
-      setError('')
-      onClose()
-    }
-
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen) return null
-
-  function close() {
+  const close = useCallback(() => {
     setName('')
     setError('')
     onClose()
-  }
+  }, [onClose])
+
+  useDialog({ open: isOpen, onClose: close })
+
+  if (!isOpen) return null
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -36,9 +26,7 @@ function WatchlistModal({ isOpen, onClose }) {
       setError('Enter a name for this list.')
       return
     }
-    setName('')
-    setError('')
-    onClose()
+    close()
   }
 
   return (
@@ -74,12 +62,12 @@ function WatchlistModal({ isOpen, onClose }) {
           </p>
         )}
         <div className="watchlist-modal__actions">
-          <button type="button" className="watchlist-modal__cancel" onClick={close}>
+          <Button className="watchlist-modal__cancel" type="button" onClick={close}>
             Cancel
-          </button>
-          <button type="submit" className="watchlist-modal__submit">
+          </Button>
+          <Button className="watchlist-modal__submit" type="submit" variant="solid">
             Create
-          </button>
+          </Button>
         </div>
       </form>
     </div>

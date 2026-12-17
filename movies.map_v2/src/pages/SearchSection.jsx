@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Button from '../components/Button.jsx'
-import DidYouMean from '../components/DidYouMean.jsx'
-import MovieCard from '../components/MovieCard.jsx'
+import ResultGrid from '../components/ResultGrid.jsx'
+import SearchStatus from '../components/SearchStatus.jsx'
 import { applySearchFilters, fetchTmdbPage, getSearchLabel, getSearchSuggestion, isValidYear, loadGenres } from '../API/tmdb.js'
 import searchIcon from '../assets/search_opsz24.svg'
 import './SearchSection.css'
@@ -228,30 +228,20 @@ function SearchSection({ onSeeAll, onSelect }) {
       </form>
 
       <div className="search-results" aria-live="polite">
-        {status === 'loading' && <p className="search-message">Searching…</p>}
-
-        {status === 'error' && (
-          <p className="search-message search-message-error">{error}</p>
-        )}
-
-        {status === 'empty' && (
-          <p className="search-message">No results found for “{searchLabel}”.</p>
-        )}
-
-        {(status === 'empty' || status === 'success') && (
-          <DidYouMean suggestion={suggestion} onAccept={handleAcceptSuggestion} />
-        )}
+        <SearchStatus
+          status={status}
+          error={error}
+          label={searchLabel}
+          suggestion={suggestion}
+          onAcceptSuggestion={handleAcceptSuggestion}
+        />
 
         {status === 'success' && (
           <>
             <div className="search-results-header">
               <Button onClick={handleSeeAll}>See all</Button>
             </div>
-            <ul className="search-grid">
-              {results.map((item) => (
-                <MovieCard key={`${item.mediaType}-${item.id}`} item={item} onSelect={onSelect} />
-              ))}
-            </ul>
+            <ResultGrid items={results} onSelect={onSelect} />
           </>
         )}
       </div>

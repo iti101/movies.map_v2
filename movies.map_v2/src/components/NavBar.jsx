@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import Button from './Button.jsx'
-import './NavBar.css'
 import loginIcon from '../assets/login_opsz24.svg'
 import logoutIcon from '../assets/logout_opsz24.svg'
 import lightModeIcon from '../assets/light_mode_opsz24.svg'
 import darkModeIcon from '../assets/dark_mode_opsz24.svg'
+import { scrollToSection } from '../scrollToSection.js'
+import Button from './Button.jsx'
+import './NavBar.css'
 
 const MENU_SECTIONS = [
   { id: 'home', label: 'Home' },
@@ -40,9 +41,7 @@ function NavBar({ isLoggedIn, theme, onToggleAuth, onToggleTheme, onNavigate, on
     closeMenu()
     onNavigate?.(sectionId)
     // Defer scroll so the overlay unmounts first
-    window.setTimeout(() => {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
-    }, 0)
+    window.setTimeout(() => scrollToSection(sectionId), 0)
   }
 
   /** Logged out: menu item logs you in. Logged in: opens the watchlist. */

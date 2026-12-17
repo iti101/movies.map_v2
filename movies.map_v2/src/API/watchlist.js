@@ -31,10 +31,14 @@ function storedLists(userId) {
   return Array.isArray(lists) ? lists.map(normalizeList) : null
 }
 
+function defaultLists() {
+  return [{ ...DEFAULT_LIST, items: [] }]
+}
+
 function listsFor(userId) {
   const lists = storedLists(userId)
   if (lists?.length) return lists
-  return [{ ...DEFAULT_LIST, items: [] }]
+  return defaultLists()
 }
 
 function sameTitle(entry, item) {
@@ -43,7 +47,7 @@ function sameTitle(entry, item) {
 
 export function getLists(userId) {
   if (userId == null) return []
-  return storedLists(userId) ?? [{ ...DEFAULT_LIST, items: [] }]
+  return storedLists(userId) ?? defaultLists()
 }
 
 export function isInWatchlist(userId, item) {
@@ -77,7 +81,7 @@ export function createList(userId, name) {
   if (!trimmed || userId == null) return null
 
   const all = readAll()
-  const lists = storedLists(userId) ?? [{ ...DEFAULT_LIST, items: [] }]
+  const lists = storedLists(userId) ?? defaultLists()
   const list = { id: crypto.randomUUID(), name: trimmed, items: [] }
   all[String(userId)] = [...lists, list]
   writeAll(all)
@@ -87,7 +91,7 @@ export function createList(userId, name) {
 export function deleteList(userId, listId) {
   if (userId == null) return []
   const all = readAll()
-  const lists = (storedLists(userId) ?? [{ ...DEFAULT_LIST, items: [] }]).filter(
+  const lists = (storedLists(userId) ?? defaultLists()).filter(
     (list) => list.id !== listId,
   )
   all[String(userId)] = lists

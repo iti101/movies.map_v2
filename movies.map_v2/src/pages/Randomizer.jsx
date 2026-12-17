@@ -62,6 +62,22 @@ function typeLabel(type) {
   return TYPE_OPTIONS.find((option) => option.id === type)?.label ?? 'Movies'
 }
 
+function GenreChips({ prefix, genres, selected, onToggle }) {
+  return (
+    <div className="randomizer__genre-row">
+      {genres.map((genre) => (
+        <Button
+          key={`${prefix}-${genre.id}`}
+          active={selected.some((entry) => entry.id === genre.id)}
+          onClick={() => onToggle(genre)}
+        >
+          {genre.name}
+        </Button>
+      ))}
+    </div>
+  )
+}
+
 function Randomizer({ onSelect }) {
   const personFieldId = useId()
   const personBoxRef = useRef(null)
@@ -327,32 +343,13 @@ function Randomizer({ onSelect }) {
               </div>
             )}
 
-            {step.id === 'want' && (
-              <div className="randomizer__genre-row">
-                {genres.map((genre) => (
-                  <Button
-                    key={`want-${genre.id}`}
-                    active={wantGenres.some((entry) => entry.id === genre.id)}
-                    onClick={() => handleWant(genre)}
-                  >
-                    {genre.name}
-                  </Button>
-                ))}
-              </div>
-            )}
-
-            {step.id === 'avoid' && (
-              <div className="randomizer__genre-row">
-                {genres.map((genre) => (
-                  <Button
-                    key={`avoid-${genre.id}`}
-                    active={avoidGenres.some((entry) => entry.id === genre.id)}
-                    onClick={() => handleAvoid(genre)}
-                  >
-                    {genre.name}
-                  </Button>
-                ))}
-              </div>
+            {(step.id === 'want' || step.id === 'avoid') && (
+              <GenreChips
+                prefix={step.id}
+                genres={genres}
+                selected={step.id === 'want' ? wantGenres : avoidGenres}
+                onToggle={step.id === 'want' ? handleWant : handleAvoid}
+              />
             )}
 
             {step.id === 'person' && (

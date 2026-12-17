@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   WATCHLISTS_CHANGED,
+  addToWatchlist,
   createList as storeCreateList,
   deleteList as storeDeleteList,
   getLists,
@@ -46,6 +47,18 @@ export function WatchlistProvider({ userId, children }) {
         const list = storeCreateList(userId, name)
         if (list) setActiveListId(list.id)
         return list
+      },
+      addItem(item) {
+        return addToWatchlist(userId, item)
+      },
+      hasItem(item) {
+        if (!item) return false
+        return lists.some((list) =>
+          list.items.some(
+            (entry) =>
+              entry.mediaType === item.mediaType && Number(entry.id) === Number(item.id),
+          ),
+        )
       },
     }),
     [lists, activeList, activeListId, userId],
