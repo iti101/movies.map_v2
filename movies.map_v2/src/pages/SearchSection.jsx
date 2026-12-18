@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Button from '../components/Button.jsx'
+import ChipRow from '../components/ChipRow.jsx'
 import ResultGrid from '../components/ResultGrid.jsx'
 import SearchStatus from '../components/SearchStatus.jsx'
-import { applySearchFilters, fetchTmdbPage, getSearchLabel, getSearchSuggestion, isValidYear, loadGenres } from '../API/tmdb.js'
+import { applySearchFilters, fetchTmdbPage, getSearchLabel, getSearchSuggestion, isValidYear } from '../API/tmdb.js'
+import { useGenres } from '../hooks/useGenres.js'
 import searchIcon from '../assets/search_opsz24.svg'
 import './SearchSection.css'
 
@@ -23,7 +25,6 @@ function SearchSection({ onSeeAll, onSelect }) {
   const [releaseDateOn, setReleaseDateOn] = useState(false)
   const [year, setYear] = useState('')
   const [genreOn, setGenreOn] = useState(false)
-  const [genres, setGenres] = useState([])
   const [selectedGenre, setSelectedGenre] = useState(null)
   const [results, setResults] = useState([])
   const [status, setStatus] = useState('idle')
@@ -34,21 +35,7 @@ function SearchSection({ onSeeAll, onSelect }) {
   const filtersDisabled = type === 'person'
   const hasResults = status === 'success' && results.length > 0
   const yearFilter = releaseDateOn && isValidYear(year) ? year : ''
-
-  useEffect(() => {
-    if (!genreOn || filtersDisabled) {
-      setGenres([])
-      return
-    }
-
-    // Ignore late responses if the chip/type changed before the request finished.
-    let cancelled = false
-    loadGenres(type)
-      .then((list) => { if (!cancelled) setGenres(list) })
-      .catch(() => { if (!cancelled) setGenres([]) })
-
-    return () => { cancelled = true }
-  }, [genreOn, filtersDisabled, type])
+  const genres = useGenres(type, genreOn && !filtersDisabled)
 
   async function runSearch(nextQuery = query) {
     const trimmed = nextQuery.trim()
@@ -173,15 +160,11 @@ function SearchSection({ onSeeAll, onSelect }) {
         </div>
 
         <div className="search-chips">
-          {TYPE_OPTIONS.map((option) => (
-            <Button
-              key={option.id}
-              active={type === option.id}
-              onClick={() => selectType(option.id)}
-            >
-              {option.label}
-            </Button>
-          ))}
+          <ChipRow
+            items={TYPE_OPTIONS}
+            isActive={(option) => type === option.id}
+            onSelect={(option) => selectType(option.id)}
+          />
           <Button
             active={releaseDateOn}
             onClick={toggleReleaseDate}
@@ -211,19 +194,14 @@ function SearchSection({ onSeeAll, onSelect }) {
         )}
 
         {genreOn && (
-          <div className="search-genres">
-            {genres.map((genre) => (
-              <Button
-                key={genre.id}
-                active={selectedGenre?.id === genre.id}
-                onClick={() =>
-                  setSelectedGenre((current) => (current?.id === genre.id ? null : genre))
-                }
-              >
-                {genre.name}
-              </Button>
-            ))}
-          </div>
+          <ChipRow
+            className="search-genres"
+            items={genres}
+            isActive={(genre) => selectedGenre?.id === genre.id}
+            onSelect={(genre) =>
+              setSelectedGenre((current) => (current?.id === genre.id ? null : genre))
+            }
+          />
         )}
       </form>
 

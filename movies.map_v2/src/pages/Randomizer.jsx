@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { discoverTmdb, loadGenres, searchPeople } from '../API/tmdb.js'
+import { discoverTmdb, searchPeople } from '../API/tmdb.js'
 import Button from '../components/Button.jsx'
+import ChipRow from '../components/ChipRow.jsx'
 import MovieCard from '../components/MovieCard.jsx'
+import { useGenres } from '../hooks/useGenres.js'
 import './Randomizer.css'
 
 const TYPE_OPTIONS = [
@@ -62,22 +64,6 @@ function typeLabel(type) {
   return TYPE_OPTIONS.find((option) => option.id === type)?.label ?? 'Movies'
 }
 
-function GenreChips({ prefix, genres, selected, onToggle }) {
-  return (
-    <div className="randomizer__genre-row">
-      {genres.map((genre) => (
-        <Button
-          key={`${prefix}-${genre.id}`}
-          active={selected.some((entry) => entry.id === genre.id)}
-          onClick={() => onToggle(genre)}
-        >
-          {genre.name}
-        </Button>
-      ))}
-    </div>
-  )
-}
-
 function Randomizer({ onSelect }) {
   const personFieldId = useId()
   const personBoxRef = useRef(null)
@@ -85,7 +71,6 @@ function Randomizer({ onSelect }) {
   const [stepIndex, setStepIndex] = useState(0)
   const [phase, setPhase] = useState('setup')
   const [type, setType] = useState('movie')
-  const [genres, setGenres] = useState([])
   const [wantGenres, setWantGenres] = useState([])
   const [avoidGenres, setAvoidGenres] = useState([])
   const [personQuery, setPersonQuery] = useState('')
@@ -102,30 +87,14 @@ function Randomizer({ onSelect }) {
   const pick = pool[index] ?? null
   const canBrowse = pool.length > 1
   const hasResult = phase === 'result' && Boolean(pick)
-
-  useEffect(() => {
-    let cancelled = false
-    loadGenres(type)
-      .then((list) => {
-        if (cancelled) return
-        setGenres(list)
-        const ids = new Set(list.map((genre) => genre.id))
-        setWantGenres((current) => {
-          const next = current.filter((genre) => ids.has(genre.id))
-          return next.length === current.length ? current : next
-        })
-        setAvoidGenres((current) => {
-          const next = current.filter((genre) => ids.has(genre.id))
-          return next.length === current.length ? current : next
-        })
-      })
-      .catch(() => {
-        if (!cancelled) setGenres([])
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [type])
+  const genres = useGenres(type)
+  const knownGenreIds = new Set(genres.map((genre) => genre.id))
+  const activeWant = genres.length
+    ? wantGenres.filter((genre) => knownGenreIds.has(genre.id))
+    : wantGenres
+  const activeAvoid = genres.length
+    ? avoidGenres.filter((genre) => knownGenreIds.has(genre.id))
+    : avoidGenres
 
   useEffect(() => {
     setPool([])
@@ -187,8 +156,8 @@ function Randomizer({ onSelect }) {
 
     const filters = {
       type,
-      genres: wantGenres,
-      excludeGenres: avoidGenres,
+      genres: activeWant,
+      excludeGenres: activeAvoid,
       personId: person?.id,
     }
 
@@ -270,8 +239,8 @@ function Randomizer({ onSelect }) {
 
   function stepSummary(stepId) {
     if (stepId === 'type') return typeLabel(type)
-    if (stepId === 'want') return namesList(wantGenres, 'Open to anything')
-    if (stepId === 'avoid') return namesList(avoidGenres, 'Nothing excluded')
+    if (stepId === 'want') return namesList(activeWant, 'Open to anything')
+    if (stepId === 'avoid') return namesList(activeAvoid, 'Nothing excluded')
     if (stepId === 'person') return person?.name || 'No one specific'
     return ''
   }
@@ -330,25 +299,24 @@ function Randomizer({ onSelect }) {
 
           <div className="randomizer__choices">
             {step.id === 'type' && (
-              <div className="randomizer__chips">
-                {TYPE_OPTIONS.map((option) => (
-                  <Button
-                    key={option.id}
-                    active={type === option.id}
-                    onClick={() => setType(option.id)}
-                  >
-                    {option.label}
-                  </Button>
-                ))}
-              </div>
+              <ChipRow
+                className="randomizer__chips"
+                items={TYPE_OPTIONS}
+                isActive={(option) => type === option.id}
+                onSelect={(option) => setType(option.id)}
+              />
             )}
 
             {(step.id === 'want' || step.id === 'avoid') && (
-              <GenreChips
-                prefix={step.id}
-                genres={genres}
-                selected={step.id === 'want' ? wantGenres : avoidGenres}
-                onToggle={step.id === 'want' ? handleWant : handleAvoid}
+              <ChipRow
+                className="randomizer__genre-row"
+                items={genres}
+                isActive={(genre) =>
+                  (step.id === 'want' ? activeWant : activeAvoid).some(
+                    (entry) => entry.id === genre.id,
+                  )
+                }
+                onSelect={step.id === 'want' ? handleWant : handleAvoid}
               />
             )}
 

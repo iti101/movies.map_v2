@@ -5,24 +5,10 @@
  * a year/genre we *browse* popular titles (discover). Some filters go in the
  * URL; others are applied here after the JSON comes back. See docs/search.md.
  */
-const TMDB_SEARCH = {
-  all: 'https://api.themoviedb.org/3/search/multi',
-  movie: 'https://api.themoviedb.org/3/search/movie',
-  tv: 'https://api.themoviedb.org/3/search/tv',
-  person: 'https://api.themoviedb.org/3/search/person',
-}
-
-const TMDB_DISCOVER = {
-  movie: 'https://api.themoviedb.org/3/discover/movie',
-  tv: 'https://api.themoviedb.org/3/discover/tv',
-}
-
-const TMDB_GENRE = {
-  movie: 'https://api.themoviedb.org/3/genre/movie/list',
-  tv: 'https://api.themoviedb.org/3/genre/tv/list',
-}
-
+const TMDB_API = 'https://api.themoviedb.org/3'
 const IMAGE_BASE = 'https://image.tmdb.org/t/p'
+const SEARCH_ERROR = 'Movie search failed. Check your API key and try again.'
+const DETAIL_ERROR = 'Could not load this page. Try again.'
 
 export const MEDIA_LABELS = {
   movie: 'Movie',
@@ -173,10 +159,7 @@ export function applySearchFilters(items, { type, year, genre }) {
 }
 
 /** Shared fetch. Pass `message` when a page/genre load should not look like a search error. */
-async function fetchTmdbJson(
-  url,
-  message = 'Movie search failed. Check your API key and try again.',
-) {
+async function fetchTmdbJson(url, message = SEARCH_ERROR) {
   const response = await fetch(url)
   if (!response.ok) {
     throw new Error(message)
@@ -184,17 +167,27 @@ async function fetchTmdbJson(
   return response.json()
 }
 
+async function tmdbGet(path, params = {}, message = DETAIL_ERROR) {
+  const url = new URL(`${TMDB_API}${path}`)
+  url.searchParams.set('api_key', getApiKey())
+  for (const [key, value] of Object.entries(params)) {
+    if (value != null && value !== '') url.searchParams.set(key, String(value))
+  }
+  return fetchTmdbJson(url, message)
+}
+
 /** Text search. Year is sent only for movie/tv — not for “all” (multi) or people. */
 export async function searchTmdb({ query, type, year, page = 1 }) {
-  const url = new URL(TMDB_SEARCH[type])
-  url.searchParams.set('api_key', getApiKey())
-  url.searchParams.set('query', query)
-  url.searchParams.set('include_adult', 'false')
-  url.searchParams.set('page', String(page))
-  if (year && type === 'movie') url.searchParams.set('year', year)
-  if (year && type === 'tv') url.searchParams.set('first_air_date_year', year)
+  const path = `/search/${type === 'all' ? 'multi' : type}`
+  const params = {
+    query,
+    include_adult: 'false',
+    page,
+  }
+  if (year && type === 'movie') params.year = year
+  if (year && type === 'tv') params.first_air_date_year = year
 
-  const data = await fetchTmdbJson(url)
+  const data = await tmdbGet(path, params, SEARCH_ERROR)
   return {
     items: (data.results ?? []).map((item) =>
       normalizeItem(item, type === 'all' ? item.media_type : type),
@@ -215,22 +208,22 @@ async function discoverByMedia(
   mediaType,
   { year, genre, genres, excludeGenres, personId, page = 1 },
 ) {
-  const url = new URL(TMDB_DISCOVER[mediaType])
-  url.searchParams.set('api_key', getApiKey())
-  url.searchParams.set('include_adult', 'false')
-  url.searchParams.set('page', String(page))
-  url.searchParams.set('sort_by', 'popularity.desc')
-  if (year && mediaType === 'movie') url.searchParams.set('primary_release_year', year)
-  if (year && mediaType === 'tv') url.searchParams.set('first_air_date_year', year)
+  const params = {
+    include_adult: 'false',
+    page,
+    sort_by: 'popularity.desc',
+  }
+  if (year && mediaType === 'movie') params.primary_release_year = year
+  if (year && mediaType === 'tv') params.first_air_date_year = year
 
   const include = genreIds(genres?.length ? genres : genre)
   const exclude = genreIds(excludeGenres)
   // Pipe = OR for wants; comma = exclude any of these genres
-  if (include.length) url.searchParams.set('with_genres', include.join('|'))
-  if (exclude.length) url.searchParams.set('without_genres', exclude.join(','))
-  if (personId) url.searchParams.set('with_people', String(personId))
+  if (include.length) params.with_genres = include.join('|')
+  if (exclude.length) params.without_genres = exclude.join(',')
+  if (personId) params.with_people = personId
 
-  const data = await fetchTmdbJson(url)
+  const data = await tmdbGet(`/discover/${mediaType}`, params, SEARCH_ERROR)
   return {
     items: (data.results ?? []).map((item) => normalizeItem(item, mediaType)),
     page: data.page ?? page,
@@ -293,35 +286,48 @@ export async function searchTmdbAll({ query, type, year, genre, maxPages = MAX_R
   return applySearchFilters(items, { type, year, genre })
 }
 
-/** Genre chips. Type “all” uses the movie list (there is no combined TMDB genre endpoint). */
-export async function loadGenres(type) {
-  if (type === 'all') {
-    const [movies, shows] = await Promise.all([loadGenres('movie'), loadGenres('tv')])
-    const byId = new Map()
-    for (const genre of [...movies, ...shows]) {
-      if (genre?.id != null) byId.set(genre.id, genre)
-    }
-    return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'))
-  }
+const genreCache = new Map()
 
-  const endpoint = type === 'tv' ? TMDB_GENRE.tv : TMDB_GENRE.movie
-  const url = new URL(endpoint)
-  url.searchParams.set('api_key', getApiKey())
-  const data = await fetchTmdbJson(url, 'Could not load genres.')
-  return data.genres ?? []
+/** Genre chips. Type “all” merges movie + TV. Lists are cached for the session. */
+export async function loadGenres(type) {
+  const key = type === 'tv' ? 'tv' : type === 'all' ? 'all' : 'movie'
+  const cached = genreCache.get(key)
+  if (cached) return cached
+
+  const request = (async () => {
+    if (key === 'all') {
+      const [movies, shows] = await Promise.all([loadGenres('movie'), loadGenres('tv')])
+      const byId = new Map()
+      for (const genre of [...movies, ...shows]) {
+        if (genre?.id != null) byId.set(genre.id, genre)
+      }
+      return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'))
+    }
+
+    const data = await tmdbGet(`/genre/${key}/list`, {}, 'Could not load genres.')
+    return data.genres ?? []
+  })().catch((err) => {
+    genreCache.delete(key)
+    throw err
+  })
+
+  genreCache.set(key, request)
+  return request
 }
 
 export async function searchPeople(query) {
   const trimmed = String(query ?? '').trim()
   if (!trimmed) return []
 
-  const url = new URL(TMDB_SEARCH.person)
-  url.searchParams.set('api_key', getApiKey())
-  url.searchParams.set('query', trimmed)
-  url.searchParams.set('include_adult', 'false')
-  url.searchParams.set('page', '1')
-
-  const data = await fetchTmdbJson(url)
+  const data = await tmdbGet(
+    '/search/person',
+    {
+      query: trimmed,
+      include_adult: 'false',
+      page: 1,
+    },
+    SEARCH_ERROR,
+  )
   return (data.results ?? []).slice(0, 6).map((person) => ({
     id: person.id,
     name: person.name,
@@ -350,15 +356,6 @@ const regionNames =
   typeof Intl !== 'undefined' && Intl.DisplayNames
     ? new Intl.DisplayNames(['en'], { type: 'region' })
     : null
-
-async function tmdbGet(path, params = {}) {
-  const url = new URL(`https://api.themoviedb.org/3${path}`)
-  url.searchParams.set('api_key', getApiKey())
-  for (const [key, value] of Object.entries(params)) {
-    if (value != null && value !== '') url.searchParams.set(key, String(value))
-  }
-  return fetchTmdbJson(url, 'Could not load this page. Try again.')
-}
 
 function clipUrl(video) {
   if (!video?.key) return null

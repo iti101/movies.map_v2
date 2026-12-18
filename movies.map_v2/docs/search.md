@@ -106,6 +106,6 @@ Empty submit (no query and no valid year) resets to `idle` rather than erroring.
 - **All + year on page 1 can look sparse.** Year is applied after `/search/multi`, so many of the 20 hits may drop out. See all fetches more pages, then filters.
 - **Query + genre has the same page-1 gap.** Genre is client-side on search endpoints, so See all is the path that searches deeper.
 - **All + discover concatenates movie and TV pages** for the same page number (not a single mixed TMDB list). `totalPages` is `Math.max` of the two.
-- **Genre list fetch failures fail closed.** `loadGenres` errors set `genres` to `[]` with no error banner.
+- **Genre list fetch failures fail closed.** `loadGenres` errors set `genres` to `[]` with no error banner. Successful lists are cached for the session; a failed fetch is not cached.
 - **Keys in the grid** are `` `${mediaType}-${id}` `` because the same TMDB id can exist as both a movie and a TV show.
 - **See all after changing chips without resubmitting** can seed movie posters then refetch as TV (or with a new year/genre). Resubmit first if you want the overlay to match the grid.
