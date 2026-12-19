@@ -1,6 +1,6 @@
 # movies.map
 
-React + Vite client for browsing movies, TV shows, and people through [TMDB](https://www.themoviedb.org/). The home screen is a full-viewport snap scroller: a typewriter intro, a live search section, and a Randomizer placeholder.
+React + Vite client for browsing movies, TV shows, and people through [TMDB](https://www.themoviedb.org/). The home screen is a full-viewport snap scroller: a typewriter intro, a live search section, and a guided Randomizer.
 
 This README covers setup, architecture, and the pitfalls that are easy to hit locally. Search request behavior is documented in [docs/search.md](docs/search.md).
 
@@ -10,9 +10,9 @@ The app is three full-screen pages you scroll between, plus a search overlay:
 
 1. **Home** types a short sentence, then shows the logo and **Get Started**.
 2. **Search** asks [TMDB](https://www.themoviedb.org/) (a public movie catalog) for posters that match a title or year.
-3. **Randomizer** is an empty page for a later feature.
+3. **Randomizer** asks a few filter prompts, then rolls a TMDB discover pick.
 
-There is no login server. The person icon is a browser on/off switch. Search needs a free TMDB **v3** API key in `.env.local`.
+There is no login server in this client. Sign-in talks to Novi; search needs a free TMDB **v3** API key in `.env.local`.
 
 ## Quick start
 
@@ -38,6 +38,8 @@ Vite listens on **port 5175** and will pick the next free port if 5175 is busy (
 | Variable | Required | Notes |
 | --- | --- | --- |
 | `VITE_TMDB_API_KEY` | Yes, for search | TMDB **v3** key. Vite inlines `import.meta.env` at startup, so changing `.env.local` requires a restart. |
+| `VITE_NOVI_PROJECT_ID` | Yes, for login | Novi education project header. Needed for accounts and reviews. |
+| `VITE_NOVI_API_URL` | No | Production Novi origin. Dev uses the `/novi-api` Vite proxy. |
 
 `.env.local` is gitignored via `*.local`. Do not commit a real key.
 
@@ -47,24 +49,27 @@ Without the key, `src/API/tmdb.js` throws:
 
 ## Architecture
 
-There is no router. `src/App.jsx` owns session-ish state and the three snap sections; the “See all” results view is an overlay, not a route.
+There is no router. `src/App.jsx` owns session state and the three snap sections; results, detail, and watchlist are overlays, not routes.
 
 ```
 App
-├── NavBar              theme + localStorage auth stub + section menu
+├── NavBar              theme + Novi auth + section menu
 ├── main.snap-container
 │   ├── #home           Typewriter intro
 │   ├── #search         SearchSection (first TMDB page)
-│   └── #randomizer     placeholder copy only
-└── SearchResultsPage   overlay when “See all” is open
+│   └── #randomizer     Randomizer (wizard + result card)
+├── SearchResultsPage   overlay when “See all” is open
+├── DetailPage          overlay for a movie, show, or person
+└── Watchlist           overlay for saved lists (signed-in)
 ```
 
 | Concern | Where it lives |
 | --- | --- |
-| Theme + auth stub | `src/App.jsx`, applied to `<html data-theme>` |
+| Theme + Novi session | `src/App.jsx`, applied to `<html data-theme>` |
 | TMDB HTTP + filters | `src/API/tmdb.js` |
 | First-page search UI | `src/pages/SearchSection.jsx` |
 | Multi-page results overlay | `src/pages/SearchResultsPage.jsx` |
+| Randomizer wizard + roll | `src/pages/Randomizer.jsx`, `src/pages/randomizer/` |
 | Shared buttons | `src/components/Button.jsx` |
 | Smooth scroll helper | `src/scrollToSection.js` |
 
@@ -84,7 +89,7 @@ App
 
 Hamburger opens a full-viewport menu (`#main-menu`). **Escape** closes it. Section buttons call `onNavigate` (which closes the results overlay) then `scrollIntoView` on the next tick.
 
-The **theme** icon always toggles light/dark. The **login** icon always flips `isLoggedIn`. The menu’s **Log-in / Sign-up** item logs you in if you are logged out; **My Watchlist** (logged-in label) only closes the menu — there is no watchlist view.
+The **theme** icon always toggles light/dark. The **login** icon opens `AuthModal` when logged out, or clears the Novi session when logged in. The menu’s **Log-in / Sign-up** item does the same; **My Watchlist** opens the watchlist overlay.
 
 ### Results overlay and history
 
@@ -98,9 +103,9 @@ The **theme** icon always toggles light/dark. The **login** icon always flips `i
 
 Default is **dark**. `index.html` reads `localStorage.theme` before React mounts to avoid a flash. `App` keeps `theme` in state, writes `data-theme` and `color-scheme` on `<html>`, and persists `'light'` or `'dark'`. Tokens live in `src/App.css` under `html[data-theme='dark']` and `html[data-theme='light']`.
 
-### Auth stub
+### Auth and watchlists
 
-`localStorage.isLoggedIn` is a boolean string (`'true'` / anything else). The navbar login icon toggles it. There is no backend, session cookie, or watchlist page — the menu label **My Watchlist** only appears when the stub is logged in.
+Novi JWT session lives in `localStorage` (`noviToken`, `noviUser`, `isLoggedIn`). `AuthModal` signs in or creates an account. Watchlists are per-user lists in `localStorage` (`watchlists`); reviews go through the Novi API.
 
 ## UI primitives
 
@@ -129,8 +134,8 @@ Default is **dark**. `index.html` reads `localStorage.theme` before React mounts
 
 ## Constraints and known gaps
 
-- **Randomizer** (`#randomizer`) is still placeholder text.
-- **Login / watchlist** are UI-only; nothing is stored except the `isLoggedIn` flag.
+- **Randomizer** (`#randomizer`) is a four-step filter wizard (format, want, avoid, person) that rolls a TMDB discover page.
+- **Login / watchlist** use Novi for accounts and reviews; watchlists themselves are stored in `localStorage`.
 - Adult titles are always excluded (`include_adult=false`).
 - The intro typewriter skips animation when `prefers-reduced-motion: reduce` is set.
 - React Compiler is enabled (`babel-plugin-react-compiler` in `vite.config.js`). `App` is marked `'use no memo'` so compiler memoization does not wrap that component.
