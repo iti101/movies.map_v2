@@ -49,7 +49,7 @@ Without the key, `src/API/tmdb.js` throws:
 
 ## Architecture
 
-There is no router. `src/App.jsx` owns session state and the three snap sections; results, detail, and watchlist are overlays, not routes.
+There is no router. `src/App.jsx` owns session and theme; `useAppOverlays` owns results, detail, and watchlist as history-backed overlays, not routes.
 
 ```
 App
@@ -66,6 +66,7 @@ App
 | Concern | Where it lives |
 | --- | --- |
 | Theme + Novi session | `src/App.jsx`, applied to `<html data-theme>` |
+| Overlay history (Back) | `src/hooks/useAppOverlays.js` |
 | TMDB HTTP + filters | `src/API/tmdb.js` |
 | First-page search UI | `src/pages/SearchSection.jsx` |
 | Multi-page results overlay | `src/pages/SearchResultsPage.jsx` |
@@ -91,13 +92,14 @@ Hamburger opens a full-viewport menu (`#main-menu`). **Escape** closes it. Secti
 
 The **theme** icon always toggles light/dark. The **login** icon opens `AuthModal` when logged out, or clears the Novi session when logged in. The menu’s **Log-in / Sign-up** item does the same; **My Watchlist** opens the watchlist overlay.
 
-### Results overlay and history
+### Overlays and history
 
-`openResults` stores the current search and `history.pushState({ results: true })`. Back / **Back** clears the overlay:
+`useAppOverlays` stores overlay React state and a matching `history.pushState` flag so browser Back / **Back** work:
 
-- If `history.state.results` is set, `closeResults` calls `history.back()`.
-- A `popstate` listener always sets the overlay search to `null`.
-- Navbar navigation also closes the overlay, then scrolls to the section (deferred one tick so the overlay unmounts first).
+- **See all** replaces history with `{ results: true }` (the search payload stays in React).
+- **Detail** and **Watchlist** merge into the current history entry, so they can stack on results.
+- Close prefers `history.back()` when the flag is set. `popstate` restores detail/watchlist from the previous entry and clears results when that flag is gone.
+- Navbar navigation dismisses every overlay (`replaceState({})`), then scrolls (deferred one tick so the overlay unmounts first).
 
 ### Theme
 
