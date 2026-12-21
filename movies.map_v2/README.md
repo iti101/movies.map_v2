@@ -49,7 +49,7 @@ Without the key, `src/API/tmdb.js` throws:
 
 ## Architecture
 
-There is no router. `src/App.jsx` owns session and theme; `useAppOverlays` owns results, detail, and watchlist as history-backed overlays, not routes.
+There is no router. `src/App.jsx` owns session and theme; `useAppOverlays` owns results, detail, and watchlist as history-backed overlays, not routes. Those three screens share `OverlayPage` for the full-screen shell and Back button.
 
 ```
 App
@@ -67,6 +67,7 @@ App
 | --- | --- |
 | Theme + Novi session | `src/App.jsx`, applied to `<html data-theme>` |
 | Overlay history (Back) | `src/hooks/useAppOverlays.js` |
+| Overlay shell + Back | `src/components/OverlayPage.jsx` |
 | TMDB HTTP + filters | `src/API/tmdb.js` |
 | First-page search UI | `src/pages/SearchSection.jsx` |
 | Multi-page results overlay | `src/pages/SearchResultsPage.jsx` |

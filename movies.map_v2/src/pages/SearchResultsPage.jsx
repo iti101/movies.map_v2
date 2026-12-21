@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import Button from '../components/Button.jsx'
+import OverlayPage from '../components/OverlayPage.jsx'
 import ResultGrid from '../components/ResultGrid.jsx'
 import SearchStatus from '../components/SearchStatus.jsx'
 import { getSearchLabel, getSearchSuggestion, searchTmdbAll } from '../API/tmdb.js'
@@ -65,32 +65,31 @@ function SearchResultsPage({ search, onBack, onSelect }) {
       : `Results for “${label}”`
 
   return (
-    <main className="results-page">
-      <div className="results-page__inner">
-        <Button className="results-page__back" onClick={onBack}>
-          Back
-        </Button>
+    <OverlayPage
+      as="main"
+      className="results-page"
+      contentClass="results-page__inner"
+      onBack={onBack}
+    >
+      <header className="results-page__header">
+        <h1 className="results-page__title">Results</h1>
+        <p className="results-page__query">{summary}</p>
+      </header>
 
-        <header className="results-page__header">
-          <h1 className="results-page__title">Results</h1>
-          <p className="results-page__query">{summary}</p>
-        </header>
+      <SearchStatus
+        status={status}
+        error={error}
+        label={label}
+        suggestion={suggestion}
+        onAcceptSuggestion={(nextQuery) =>
+          setActiveSearch({ ...activeSearch, query: nextQuery, results: [] })
+        }
+      />
 
-        <SearchStatus
-          status={status}
-          error={error}
-          label={label}
-          suggestion={suggestion}
-          onAcceptSuggestion={(nextQuery) =>
-            setActiveSearch({ ...activeSearch, query: nextQuery, results: [] })
-          }
-        />
-
-        {count > 0 && (
-          <ResultGrid items={results} onSelect={onSelect} className="results-page__grid" />
-        )}
-      </div>
-    </main>
+      {count > 0 && (
+        <ResultGrid items={results} onSelect={onSelect} className="results-page__grid" />
+      )}
+    </OverlayPage>
   )
 }
 

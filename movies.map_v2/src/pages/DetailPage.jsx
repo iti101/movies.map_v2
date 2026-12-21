@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getImageUrl, getMovieDetails, getPersonDetails, getTvDetails } from '../API/tmdb.js'
-import Button from '../components/Button.jsx'
+import OverlayPage from '../components/OverlayPage.jsx'
 import PersonView from './detail/PersonView.jsx'
 import TitleView from './detail/TitleView.jsx'
 import './DetailPage.css'
@@ -53,28 +53,27 @@ function DetailPage({ mediaType, id, onBack, onOpen, isLoggedIn, user, token, on
   const auth = { isLoggedIn, user, token, onRequestLogin }
 
   return (
-    <article className="detail">
-      {backdropUrl && (
-        <div
-          className="detail__backdrop"
-          style={{ backgroundImage: `url(${backdropUrl})` }}
-          aria-hidden="true"
-        />
+    <OverlayPage
+      className="detail"
+      contentClass="detail__content"
+      onBack={onBack}
+      before={
+        backdropUrl ? (
+          <div
+            className="detail__backdrop"
+            style={{ backgroundImage: `url(${backdropUrl})` }}
+            aria-hidden="true"
+          />
+        ) : null
+      }
+    >
+      {status === 'loading' && <p className="detail__status">Loading…</p>}
+      {status === 'error' && <p className="detail__status detail__status--error">{error}</p>}
+      {item && mediaType === 'person' && <PersonView person={item} onOpen={onOpen} />}
+      {item && (mediaType === 'movie' || mediaType === 'tv') && (
+        <TitleView item={item} onOpen={onOpen} {...auth} />
       )}
-
-      <div className="detail__content">
-        <Button className="detail__back" onClick={onBack}>
-          Back
-        </Button>
-
-        {status === 'loading' && <p className="detail__status">Loading…</p>}
-        {status === 'error' && <p className="detail__status detail__status--error">{error}</p>}
-        {item && mediaType === 'person' && <PersonView person={item} onOpen={onOpen} />}
-        {item && (mediaType === 'movie' || mediaType === 'tv') && (
-          <TitleView item={item} onOpen={onOpen} {...auth} />
-        )}
-      </div>
-    </article>
+    </OverlayPage>
   )
 }
 
