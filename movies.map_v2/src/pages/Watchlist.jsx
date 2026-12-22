@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import MovieCard from '../components/MovieCard.jsx'
-import OverlayPage from '../components/OverlayPage.jsx'
+import OverlayPage, { OverlayHeader } from '../components/OverlayPage.jsx'
 import Select from '../components/Select.jsx'
 import WatchlistModal from '../components/WatchlistModal.jsx'
 import { useWatchlist } from '../context/watchlist-context.js'
@@ -32,41 +32,40 @@ function Watchlist({ onBack, onSelect, onFindTitle }) {
 
   return (
     <OverlayPage className="watchlist" contentClass="watchlist__content" onBack={onBack}>
-      <header className="watchlist__header">
-        <div className="watchlist__heading">
-          <p className="watchlist__kicker">Your collections</p>
-          <h1 className="watchlist__title">Watchlist</h1>
-        </div>
-
-        <div className="watchlist__toolbar">
-          <button
-            type="button"
-            className="watchlist__create"
-            onClick={() => {
-              setConfirmDelete(false)
-              setCreateOpen(true)
-            }}
-          >
-            Create new list
-          </button>
-
-          {lists.length > 1 && (
-            <Select
-              className="watchlist__select"
-              ariaLabel="Choose a list"
-              value={activeListId ?? ''}
-              onChange={(nextId) => {
+      <OverlayHeader
+        kicker="Your collections"
+        title="Watchlist"
+        extra={
+          <div className="watchlist__toolbar">
+            <button
+              type="button"
+              className="watchlist__create"
+              onClick={() => {
                 setConfirmDelete(false)
-                setActiveListId(nextId)
+                setCreateOpen(true)
               }}
-              options={lists.map((list) => ({
-                value: list.id,
-                label: `${list.name} · ${list.items.length}`,
-              }))}
-            />
-          )}
-        </div>
-      </header>
+            >
+              Create new list
+            </button>
+
+            {lists.length > 1 && (
+              <Select
+                className="watchlist__select"
+                ariaLabel="Choose a list"
+                value={activeListId ?? ''}
+                onChange={(nextId) => {
+                  setConfirmDelete(false)
+                  setActiveListId(nextId)
+                }}
+                options={lists.map((list) => ({
+                  value: list.id,
+                  label: `${list.name} · ${list.items.length}`,
+                }))}
+              />
+            )}
+          </div>
+        }
+      />
 
       {lists.length === 0 && (
         <section className="watchlist__empty">

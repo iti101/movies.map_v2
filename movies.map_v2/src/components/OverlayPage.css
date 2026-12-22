@@ -21,3 +21,58 @@
 .overlay-page__back {
   align-self: flex-start;
 }
+
+.overlay-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.overlay-header--split {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem 1.5rem;
+}
+
+.overlay-header__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.overlay-header--hero .overlay-header__heading {
+  gap: 0.4rem;
+}
+
+.overlay-header__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  color: var(--color-text);
+}
+
+.overlay-header--hero .overlay-header__title {
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  line-height: 1;
+}
+
+.overlay-header__kicker,
+.overlay-header__lede {
+  margin: 0;
+  font-family: var(--font-body);
+}
+
+.overlay-header__kicker {
+  font-size: 0.95rem;
+  color: var(--color-muted);
+}
+
+.overlay-header__lede {
+  font-size: 1rem;
+  color: var(--color-text-muted);
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import OverlayPage from '../components/OverlayPage.jsx'
+import OverlayPage, { OverlayHeader } from '../components/OverlayPage.jsx'
 import ResultGrid from '../components/ResultGrid.jsx'
 import SearchStatus from '../components/SearchStatus.jsx'
 import { getSearchLabel, getSearchSuggestion, searchTmdbAll } from '../API/tmdb.js'
@@ -71,10 +71,7 @@ function SearchResultsPage({ search, onBack, onSelect }) {
       contentClass="results-page__inner"
       onBack={onBack}
     >
-      <header className="results-page__header">
-        <h1 className="results-page__title">Results</h1>
-        <p className="results-page__query">{summary}</p>
-      </header>
+      <OverlayHeader size="hero" title="Results" lede={summary} />
 
       <SearchStatus
         status={status}

@@ -13,33 +13,6 @@
   gap: 2.25rem;
 }
 
-.watchlist__header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1.25rem 1.5rem;
-}
-
-.watchlist__heading {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.watchlist__kicker {
-  font-size: 0.95rem;
-  color: var(--color-muted);
-}
-
-.watchlist__title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  letter-spacing: 0.01em;
-  line-height: 1.05;
-}
-
 .watchlist__toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -214,7 +187,7 @@
 }
 
 @media (max-width: 640px) {
-  .watchlist__header,
+  .watchlist .overlay-header,
   .watchlist__toolbar,
   .watchlist__select {
     width: 100%;
