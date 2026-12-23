@@ -49,7 +49,7 @@ Without the key, `src/API/tmdb.js` throws:
 
 ## Architecture
 
-There is no router. `src/App.jsx` owns session and theme; `useAppOverlays` owns results, detail, and watchlist as history-backed overlays, not routes. Those three screens share `OverlayPage` for the full-screen shell and Back button. Results and watchlist share `OverlayHeader` for the title, kicker, and lede.
+There is no router. `src/App.jsx` owns session and theme; `useAppOverlays` owns results, detail, and watchlist as history-backed overlays, not routes. Those three screens share `OverlayPage` for the full-screen shell and Back button. Results and watchlist share `OverlayHeader` for the title, kicker, and lede. Posters, cast photos, and provider logos share `MediaImage`.
 
 ```
 App
@@ -69,6 +69,7 @@ App
 | Overlay history (Back) | `src/hooks/useAppOverlays.js` |
 | Overlay shell + Back | `src/components/OverlayPage.jsx` |
 | Overlay title / kicker / lede | `OverlayHeader` in `src/components/OverlayPage.jsx` |
+| Posters / placeholders | `src/components/MediaImage.jsx` |
 | TMDB HTTP + filters | `src/API/tmdb.js` |
 | First-page search UI | `src/pages/SearchSection.jsx` |
 | Multi-page results overlay | `src/pages/SearchResultsPage.jsx` |

@@ -1,7 +1,7 @@
 import { formatDate, formatRuntime } from '../../lib/format.js'
 import { uniquePeople } from '../../lib/list.js'
 import { Cast, Facts, Rating, Related, Section, TrailerLink } from './bits.jsx'
-import MediaImage from './MediaImage.jsx'
+import MediaImage from '../../components/MediaImage.jsx'
 import Reviews from './Reviews.jsx'
 import SeasonEpisodes from './SeasonEpisodes.jsx'
 import WatchlistButton from './WatchlistButton.jsx'

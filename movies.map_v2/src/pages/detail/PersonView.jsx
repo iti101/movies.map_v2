@@ -1,6 +1,6 @@
 import { formatDate } from '../../lib/format.js'
 import { Facts, Related, Section } from './bits.jsx'
-import MediaImage from './MediaImage.jsx'
+import MediaImage from '../../components/MediaImage.jsx'
 
 export default function PersonView({ person, onOpen }) {
   const facts = [

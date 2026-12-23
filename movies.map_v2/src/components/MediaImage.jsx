@@ -1,5 +1,6 @@
-import { getImageUrl } from '../../API/tmdb.js'
+import { getImageUrl } from '../API/tmdb.js'
 
+/** TMDB poster, profile, or logo — or a placeholder when the path is missing. */
 export default function MediaImage({ path, size, alt, className, empty, lazy = false }) {
   const src = getImageUrl(path, size)
   if (!src) {

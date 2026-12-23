@@ -1,5 +1,5 @@
 import MovieCard from '../../components/MovieCard.jsx'
-import MediaImage from './MediaImage.jsx'
+import MediaImage from '../../components/MediaImage.jsx'
 
 export function Facts({ facts }) {
   if (!facts.length) return null

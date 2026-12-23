@@ -8,7 +8,7 @@ import {
   watchRegionName,
 } from '../../API/tmdb.js'
 import { LabeledSelect, Section } from './bits.jsx'
-import MediaImage from './MediaImage.jsx'
+import MediaImage from '../../components/MediaImage.jsx'
 
 export default function WhereToWatch({ title, watchByRegion }) {
   const labelId = useId()
