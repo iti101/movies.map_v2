@@ -138,7 +138,7 @@ function Watchlist({ onBack, onSelect, onFindTitle }) {
         </section>
       )}
 
-      <WatchlistModal isOpen={createOpen} onClose={() => setCreateOpen(false)} />
+      <WatchlistModal open={createOpen} onClose={() => setCreateOpen(false)} />
     </OverlayPage>
   )
 }

@@ -1,0 +1,102 @@
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(8 10 9 / 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: min(26rem, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border: 1px solid var(--color-navbar-border);
+  border-radius: 1.25rem;
+  background: var(--color-bg-elevated);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+
+.dialog__close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.9rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialog__close:is(:hover, :focus-visible) {
+  color: var(--color-text);
+}
+
+.dialog__title {
+  margin: 0 1.5rem 0 0;
+  font: 600 2rem/1.15 var(--font-display);
+}
+
+.dialog:not(:has(.dialog__close)) .dialog__title {
+  margin: 0;
+}
+
+.dialog:has(.dialog__close):has(.dialog__subtitle) .dialog__title {
+  margin: 0;
+  text-align: center;
+}
+
+.dialog__subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.dialog:has(.dialog__close) .dialog__subtitle {
+  text-align: center;
+}
+
+.dialog__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.dialog__input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  background: var(--color-card);
+  color: var(--color-text);
+  font: 1rem var(--font-body);
+}
+
+.dialog__input::placeholder {
+  color: var(--color-placeholder);
+}
+
+.dialog__input:focus {
+  outline: 0;
+  border-color: var(--color-text-muted);
+}
+
+.dialog__error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 0.9rem;
+}

@@ -1,9 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createAccount, login } from '../API/novi.js'
-import { useDialog } from '../hooks/useDialog.js'
 import visibilityIcon from '../assets/visibility_opsz24.svg'
 import visibilityOffIcon from '../assets/visibility_off_opsz24.svg'
 import Button from './Button.jsx'
+import Dialog from './Dialog.jsx'
 import './AuthModal.css'
 
 function EyeIcon({ slashed }) {
@@ -28,12 +28,12 @@ function PasswordField({
   const [visible, setVisible] = useState(false)
 
   return (
-    <div className="auth-field">
+    <div className="dialog__field">
       <label htmlFor={id}>{label}</label>
       <div className="auth-password-wrap">
         <input
           id={id}
-          className="auth-input"
+          className="dialog__input"
           type={visible ? 'text' : 'password'}
           value={value}
           onChange={onChange}
@@ -67,7 +67,6 @@ function isStrongPassword(password) {
 }
 
 function AuthModal({ open, onClose, onAuthenticated }) {
-  const titleId = useId()
   const emailId = useId()
   const passwordId = useId()
   const usernameId = useId()
@@ -81,22 +80,19 @@ function AuthModal({ open, onClose, onAuthenticated }) {
 
   const isSignIn = mode === 'signin'
 
-  useDialog({ open, onClose })
+  const close = useCallback(() => {
+    setMode('signin')
+    setForm(INITIAL_FORM)
+    setError('')
+    setSubmitting(false)
+    onClose()
+  }, [onClose])
 
   useEffect(() => {
     if (!open) return undefined
     const timer = window.setTimeout(() => firstFieldRef.current?.focus(), 0)
     return () => window.clearTimeout(timer)
   }, [open, mode])
-
-  useEffect(() => {
-    if (!open) {
-      setMode('signin')
-      setForm(INITIAL_FORM)
-      setError('')
-      setSubmitting(false)
-    }
-  }, [open])
 
   function updateField(field) {
     return (event) => {
@@ -148,7 +144,7 @@ function AuthModal({ open, onClose, onAuthenticated }) {
         ? await login({ email, password })
         : await createAccount({ username, email, password })
       onAuthenticated(session)
-      onClose()
+      close()
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.')
     } finally {
@@ -156,147 +152,129 @@ function AuthModal({ open, onClose, onAuthenticated }) {
     }
   }
 
-  if (!open) return null
-
   return (
-    <div className="auth-overlay" onClick={onClose}>
-      <div
-        className="auth-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <button
-          className="auth-close"
-          type="button"
-          aria-label="Close"
-          onClick={onClose}
-        >
-          ×
-        </button>
+    <Dialog
+      open={open}
+      onClose={close}
+      title={isSignIn ? 'Sign in' : 'Create account'}
+      closeLabel="Close"
+    >
+      {!isSignIn && (
+        <p className="dialog__subtitle">
+          Register with your email to save watchlists and write reviews.
+        </p>
+      )}
 
-        <h2 id={titleId} className="auth-title">
-          {isSignIn ? 'Sign in' : 'Create account'}
-        </h2>
-
+      <form className="auth-form" onSubmit={handleSubmit}>
         {!isSignIn && (
-          <p className="auth-subtitle">
-            Register with your email to save watchlists and write reviews.
-          </p>
-        )}
-
-        <form className="auth-form" onSubmit={handleSubmit}>
-          {!isSignIn && (
-            <div className="auth-field">
-              <label htmlFor={usernameId}>Username</label>
-              <input
-                ref={firstFieldRef}
-                id={usernameId}
-                className="auth-input"
-                type="text"
-                value={form.username}
-                onChange={updateField('username')}
-                placeholder="Choose a username"
-                autoComplete="username"
-                minLength={2}
-                maxLength={40}
-                disabled={submitting}
-              />
-            </div>
-          )}
-
-          <div className="auth-field">
-            <label htmlFor={emailId}>Email</label>
+          <div className="dialog__field">
+            <label htmlFor={usernameId}>Username</label>
             <input
-              ref={isSignIn ? firstFieldRef : undefined}
-              id={emailId}
-              className="auth-input"
-              type="email"
-              value={form.email}
-              onChange={updateField('email')}
-              placeholder={isSignIn ? undefined : 'you@example.com'}
-              autoComplete="email"
+              ref={firstFieldRef}
+              id={usernameId}
+              className="dialog__input"
+              type="text"
+              value={form.username}
+              onChange={updateField('username')}
+              placeholder="Choose a username"
+              autoComplete="username"
+              minLength={2}
+              maxLength={40}
               disabled={submitting}
             />
           </div>
+        )}
 
-          <PasswordField
-            id={passwordId}
-            label="Password"
-            value={form.password}
-            onChange={updateField('password')}
-            placeholder={isSignIn ? undefined : 'Create a strong password'}
-            autoComplete={isSignIn ? 'current-password' : 'new-password'}
+        <div className="dialog__field">
+          <label htmlFor={emailId}>Email</label>
+          <input
+            ref={isSignIn ? firstFieldRef : undefined}
+            id={emailId}
+            className="dialog__input"
+            type="email"
+            value={form.email}
+            onChange={updateField('email')}
+            placeholder={isSignIn ? undefined : 'you@example.com'}
+            autoComplete="email"
             disabled={submitting}
           />
-
-          {!isSignIn && (
-            <>
-              <ul className="auth-requirements">
-                <li>At least 8 characters</li>
-                <li>At least 1 number</li>
-                <li>At least 1 special character</li>
-              </ul>
-
-              <PasswordField
-                id={confirmId}
-                label="Confirm password"
-                value={form.confirmPassword}
-                onChange={updateField('confirmPassword')}
-                placeholder="Repeat your password"
-                autoComplete="new-password"
-                disabled={submitting}
-              />
-            </>
-          )}
-
-          {error && (
-            <p className="auth-error" role="alert">
-              {error}
-            </p>
-          )}
-
-          <Button
-            className="auth-submit"
-            type="submit"
-            variant="solid"
-            disabled={submitting}
-          >
-            {submitting
-              ? isSignIn
-                ? 'Signing in…'
-                : 'Creating account…'
-              : isSignIn
-                ? 'Sign in'
-                : 'Create account'}
-          </Button>
-        </form>
-
-        <div className="auth-footer">
-          {isSignIn ? (
-            <p>
-              Don&apos;t have an account?{' '}
-              <button type="button" className="auth-link" onClick={() => switchMode('signup')}>
-                Create an account
-              </button>
-            </p>
-          ) : (
-            <>
-              <p>
-                Already have an account?{' '}
-                <button type="button" className="auth-link" onClick={() => switchMode('signin')}>
-                  Sign in
-                </button>
-              </p>
-              <button type="button" className="auth-link" onClick={onClose}>
-                Back to home
-              </button>
-            </>
-          )}
         </div>
+
+        <PasswordField
+          id={passwordId}
+          label="Password"
+          value={form.password}
+          onChange={updateField('password')}
+          placeholder={isSignIn ? undefined : 'Create a strong password'}
+          autoComplete={isSignIn ? 'current-password' : 'new-password'}
+          disabled={submitting}
+        />
+
+        {!isSignIn && (
+          <>
+            <ul className="auth-requirements">
+              <li>At least 8 characters</li>
+              <li>At least 1 number</li>
+              <li>At least 1 special character</li>
+            </ul>
+
+            <PasswordField
+              id={confirmId}
+              label="Confirm password"
+              value={form.confirmPassword}
+              onChange={updateField('confirmPassword')}
+              placeholder="Repeat your password"
+              autoComplete="new-password"
+              disabled={submitting}
+            />
+          </>
+        )}
+
+        {error && (
+          <p className="dialog__error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <Button
+          className="auth-submit"
+          type="submit"
+          variant="solid"
+          disabled={submitting}
+        >
+          {submitting
+            ? isSignIn
+              ? 'Signing in…'
+              : 'Creating account…'
+            : isSignIn
+              ? 'Sign in'
+              : 'Create account'}
+        </Button>
+      </form>
+
+      <div className="auth-footer">
+        {isSignIn ? (
+          <p>
+            Don&apos;t have an account?{' '}
+            <button type="button" className="auth-link" onClick={() => switchMode('signup')}>
+              Create an account
+            </button>
+          </p>
+        ) : (
+          <>
+            <p>
+              Already have an account?{' '}
+              <button type="button" className="auth-link" onClick={() => switchMode('signin')}>
+                Sign in
+              </button>
+            </p>
+            <button type="button" className="auth-link" onClick={close}>
+              Back to home
+            </button>
+          </>
+        )}
       </div>
-    </div>
+    </Dialog>
   )
 }
 
