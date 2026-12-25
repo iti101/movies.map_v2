@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useWatchlist } from '../context/watchlist-context.js'
+import { useEscape } from '../hooks/useEscape.js'
 import './WatchlistModal.css'
 
 function WatchlistModal({ isOpen, onClose }) {
@@ -7,27 +8,15 @@ function WatchlistModal({ isOpen, onClose }) {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    if (!isOpen) return undefined
-
-    function onKeyDown(event) {
-      if (event.key !== 'Escape') return
-      setName('')
-      setError('')
-      onClose()
-    }
-
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [isOpen, onClose])
-
-  if (!isOpen) return null
-
   function close() {
     setName('')
     setError('')
     onClose()
   }
+
+  useEscape(close, isOpen)
+
+  if (!isOpen) return null
 
   function handleSubmit(event) {
     event.preventDefault()

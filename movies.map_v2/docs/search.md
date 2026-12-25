@@ -1,6 +1,6 @@
 # TMDB search
 
-How the Search section and “See all” overlay talk to TMDB. Implementation: `src/API/tmdb.js`, `src/pages/SearchSection.jsx`, `src/pages/SearchResultsPage.jsx`.
+How the Search section and “See all” overlay talk to TMDB. Implementation: `src/API/tmdb.js` (barrel for `src/API/tmdb/`), `src/pages/SearchSection.jsx`, `src/pages/SearchResultsPage.jsx`.
 
 ## In plain English
 
@@ -49,7 +49,7 @@ Default type in the UI is **Movies** (`type: 'movie'`), not All.
 | --- | --- | --- |
 | All / Movies / TV / People | `all`, `movie`, `tv`, `person` | Changing type clears the selected genre. |
 | Release date | 4-digit `YYYY` only (`isValidYear`) | Digits are stripped and capped at 4 characters. Turning the chip off clears the year. |
-| Genre | TMDB `{ id, name }` | Loaded from `/3/genre/movie/list` or `/tv/list`. `all` uses the **movie** genre list. Turning the chip off clears the selection. |
+| Genre | TMDB `{ id, name }` | Loaded from `/3/genre/movie/list` or `/tv/list`. `all` merges movie + TV lists by id. Turning the chip off clears the selection. |
 
 **People** (`type === 'person'`) disables year and genre. `discoverTmdb` for `person` returns `{ items: [], totalPages: 0 }` — people only appear when there is a search query.
 

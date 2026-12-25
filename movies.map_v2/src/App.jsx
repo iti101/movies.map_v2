@@ -5,17 +5,13 @@ import AuthModal from './components/AuthModal.jsx'
 import NavBar from './components/NavBar.jsx'
 import Typewriter from './components/Typewriter.jsx'
 import { WatchlistProvider } from './context/WatchlistContext.jsx'
+import { closeOverlay, pushOverlayState, replaceOverlayState } from './lib/historyOverlay.js'
 import DetailPage from './pages/DetailPage.jsx'
 import SearchResultsPage from './pages/SearchResultsPage.jsx'
 import Randomizer from './pages/Randomizer.jsx'
 import SearchSection from './pages/SearchSection.jsx'
 import Watchlist from './pages/Watchlist.jsx'
 import { scrollToSection } from './scrollToSection.js'
-
-/** Pretend login flag. There is no account server — just 'true' in localStorage. */
-function getStoredAuth() {
-  return loadSession()
-}
 
 /** Last chosen theme, defaulting to dark if nothing (or anything else) is stored. */
 function getStoredTheme() {
@@ -30,13 +26,17 @@ function applyTheme(theme) {
   localStorage.setItem('theme', theme)
 }
 
+function loggedOutSession() {
+  return { isLoggedIn: false, token: null, user: null }
+}
+
 /**
- * Shell for the three snap pages plus the optional “See all” overlay.
+ * Shell for the three snap pages plus the optional overlays.
  * No React Router: overlay open/close is a history.pushState / popstate pair.
  */
 function App() {
   'use no memo'
-  const [session, setSession] = useState(getStoredAuth)
+  const [session, setSession] = useState(loadSession)
   const [authOpen, setAuthOpen] = useState(false)
   const [theme, setTheme] = useState(getStoredTheme)
   const [resultsSearch, setResultsSearch] = useState(null)
@@ -50,12 +50,12 @@ function App() {
   function handleToggleAuth() {
     if (session.isLoggedIn) {
       clearSession()
-      setSession({ isLoggedIn: false, token: null, user: null })
+      setSession(loggedOutSession())
       setWatchlistOpen(false)
       if (window.history.state?.watchlist) {
         const next = { ...window.history.state }
         delete next.watchlist
-        window.history.replaceState(next, '')
+        replaceOverlayState(next)
       }
       return
     }
@@ -71,34 +71,24 @@ function App() {
     setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
   }
 
-  /** Cover the snap pages with results and push a history entry so Back works. */
   function openResults(search) {
     setResultsSearch(search)
-    window.history.pushState({ results: true }, '')
+    pushOverlayState({ results: true })
   }
 
-  /** Prefer history.back() so popstate clears the overlay; otherwise hide it directly. */
   function closeResults() {
-    if (window.history.state?.results) {
-      window.history.back()
-    } else {
-      setResultsSearch(null)
-    }
+    closeOverlay('results', () => setResultsSearch(null))
   }
 
   function openDetail(item) {
     if (!item?.id || !item.mediaType) return
     const next = { mediaType: item.mediaType, id: item.id }
     setDetail(next)
-    window.history.pushState({ ...(window.history.state ?? {}), detail: next }, '')
+    pushOverlayState({ detail: next })
   }
 
   function closeDetail() {
-    if (window.history.state?.detail) {
-      window.history.back()
-    } else {
-      setDetail(null)
-    }
+    closeOverlay('detail', () => setDetail(null))
   }
 
   function openWatchlist() {
@@ -108,16 +98,12 @@ function App() {
     }
     setWatchlistOpen(true)
     if (!window.history.state?.watchlist) {
-      window.history.pushState({ ...(window.history.state ?? {}), watchlist: true }, '')
+      pushOverlayState({ watchlist: true })
     }
   }
 
   function closeWatchlist() {
-    if (window.history.state?.watchlist) {
-      window.history.back()
-    } else {
-      setWatchlistOpen(false)
-    }
+    closeOverlay('watchlist', () => setWatchlistOpen(false))
   }
 
   function dismissOverlays() {
@@ -126,7 +112,7 @@ function App() {
     setWatchlistOpen(false)
     const state = window.history.state
     if (state?.results || state?.detail || state?.watchlist) {
-      window.history.replaceState({}, '')
+      replaceOverlayState()
     }
   }
 
@@ -136,7 +122,6 @@ function App() {
   }
 
   useEffect(() => {
-    // Browser Back (and closeResults → history.back) lands here and hides the overlay.
     function onPopState() {
       const state = window.history.state
       setDetail(state?.detail ?? null)

@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useEscape } from '../hooks/useEscape.js'
+import { scrollToSection } from '../scrollToSection.js'
 import Button from './Button.jsx'
 import './NavBar.css'
 import loginIcon from '../assets/login_opsz24.svg'
@@ -24,13 +26,7 @@ function NavBar({ isLoggedIn, theme, onToggleAuth, onToggleTheme, onNavigate, on
   const authLabel = isLoggedIn ? 'Log out' : 'Log in'
   const authIcon = isLoggedIn ? logoutIcon : loginIcon
 
-  useEffect(() => {
-    function onKeyDown(event) {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  useEscape(() => setMenuOpen(false), menuOpen)
 
   function closeMenu() {
     setMenuOpen(false)
@@ -40,9 +36,7 @@ function NavBar({ isLoggedIn, theme, onToggleAuth, onToggleTheme, onNavigate, on
     closeMenu()
     onNavigate?.(sectionId)
     // Defer scroll so the overlay unmounts first
-    window.setTimeout(() => {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
-    }, 0)
+    window.setTimeout(() => scrollToSection(sectionId), 0)
   }
 
   /** Logged out: menu item logs you in. Logged in: opens the watchlist. */

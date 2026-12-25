@@ -13,10 +13,12 @@ import {
   saveWatchRegion,
   watchRegionName,
 } from '../API/tmdb.js'
-import { addToWatchlist, isInWatchlist } from '../API/watchlist.js'
 import Button from '../components/Button.jsx'
+import MediaImage from '../components/MediaImage.jsx'
 import MovieCard from '../components/MovieCard.jsx'
 import StarRating from '../components/StarRating.jsx'
+import { useWatchlist } from '../context/watchlist-context.js'
+import { useEscape } from '../hooks/useEscape.js'
 import './DetailPage.css'
 
 const LOADERS = {
@@ -41,18 +43,6 @@ function formatRuntime(minutes) {
   const rest = minutes % 60
   if (!hours) return `${rest}m`
   return rest ? `${hours}h ${rest}m` : `${hours}h`
-}
-
-function MediaImage({ path, size, alt, className, empty, lazy = false }) {
-  const src = getImageUrl(path, size)
-  if (!src) {
-    return (
-      <span className={`${className} ${className}--placeholder`} aria-hidden="true">
-        {empty}
-      </span>
-    )
-  }
-  return <img className={className} src={src} alt={alt} loading={lazy ? 'lazy' : undefined} />
 }
 
 function Facts({ facts }) {
@@ -141,8 +131,9 @@ function Related({ title, items, onOpen, rows = false }) {
 }
 
 function WatchlistButton({ item, user, isLoggedIn, onRequestLogin }) {
+  const { addItem, isSaved } = useWatchlist()
   const [note, setNote] = useState('')
-  const saved = isLoggedIn && isInWatchlist(user?.id, item)
+  const saved = isLoggedIn && isSaved(item)
 
   useEffect(() => {
     setNote('')
@@ -153,7 +144,7 @@ function WatchlistButton({ item, user, isLoggedIn, onRequestLogin }) {
       onRequestLogin()
       return
     }
-    const result = addToWatchlist(user.id, {
+    const result = addItem({
       id: item.id,
       mediaType: item.mediaType,
       title: item.title,
@@ -437,14 +428,7 @@ function SeasonEpisodes({ showId, seasons }) {
     }
   }, [showId, seasonNumber])
 
-  useEffect(() => {
-    if (openEpisodeId == null) return undefined
-    function onKeyDown(event) {
-      if (event.key === 'Escape') setOpenEpisodeId(null)
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [openEpisodeId])
+  useEscape(() => setOpenEpisodeId(null), openEpisodeId != null)
 
   if (!seasons.length) return null
 
@@ -512,7 +496,7 @@ function SeasonEpisodes({ showId, seasons }) {
   )
 }
 
-function credits(people) {
+function uniquePeople(people) {
   const seen = new Set()
   return people.filter((person) => {
     if (!person?.id || seen.has(person.id)) return false
@@ -521,18 +505,27 @@ function credits(people) {
   })
 }
 
-function TvView({ item, onOpen, isLoggedIn, user, token, onRequestLogin }) {
-  const date = formatDate(item.firstAirDate)
-  const facts = [
-    date && { label: 'First aired', value: date },
-    item.genres.length > 0 && {
-      label: item.genres.length > 1 ? 'Genres' : 'Genre',
-      value: item.genres.join(', '),
-    },
-    item.createdBy.length > 0 && { label: 'Created by', value: item.createdBy.join(', ') },
-  ].filter(Boolean)
-  const people = credits([...(item.directors ?? []), ...item.cast])
+function genreFact(genres) {
+  if (!genres.length) return null
+  return {
+    label: genres.length > 1 ? 'Genres' : 'Genre',
+    value: genres.join(', '),
+  }
+}
 
+function TitleHero({
+  item,
+  facts,
+  intro,
+  extra,
+  relatedTitle,
+  relatedRows = false,
+  onOpen,
+  isLoggedIn,
+  user,
+  token,
+  onRequestLogin,
+}) {
   return (
     <>
       <header className="detail__header">
@@ -545,6 +538,7 @@ function TvView({ item, onOpen, isLoggedIn, user, token, onRequestLogin }) {
         />
         <div className="detail__intro">
           <h1 className="detail__title">{item.title}</h1>
+          {intro}
           <Facts facts={facts} />
           <div className="detail__actions">
             <Rating rating={item.rating} voteCount={item.voteCount} />
@@ -570,8 +564,7 @@ function TvView({ item, onOpen, isLoggedIn, user, token, onRequestLogin }) {
       <Section title="Storyline">
         <p className="detail__text">{item.overview || 'No synopsis available yet.'}</p>
       </Section>
-      <Cast people={people} onOpen={onOpen} />
-      <SeasonEpisodes showId={item.id} seasons={item.seasons ?? []} />
+      {extra}
       <WhereToWatch title={item.title} watchByRegion={item.watch} />
       <Reviews
         item={item}
@@ -580,12 +573,38 @@ function TvView({ item, onOpen, isLoggedIn, user, token, onRequestLogin }) {
         token={token}
         onRequestLogin={onRequestLogin}
       />
-      <Related title="Similar titles" items={item.similar} onOpen={onOpen} rows />
+      <Related title={relatedTitle} items={item.similar} onOpen={onOpen} rows={relatedRows} />
     </>
   )
 }
 
-function TitleView({ item, onOpen, isLoggedIn, user, token, onRequestLogin }) {
+function TvView(props) {
+  const { item, onOpen } = props
+  const date = formatDate(item.firstAirDate)
+  const facts = [
+    date && { label: 'First aired', value: date },
+    genreFact(item.genres),
+    item.createdBy.length > 0 && { label: 'Created by', value: item.createdBy.join(', ') },
+  ].filter(Boolean)
+
+  return (
+    <TitleHero
+      {...props}
+      facts={facts}
+      relatedTitle="Similar titles"
+      relatedRows
+      extra={
+        <>
+          <Cast people={uniquePeople([...(item.directors ?? []), ...item.cast])} onOpen={onOpen} />
+          <SeasonEpisodes showId={item.id} seasons={item.seasons ?? []} />
+        </>
+      }
+    />
+  )
+}
+
+function TitleView(props) {
+  const { item, onOpen } = props
   const date = formatDate(item.releaseDate)
   const directors = item.directors ?? []
   const runtime = formatRuntime(item.runtime)
@@ -596,61 +615,17 @@ function TitleView({ item, onOpen, isLoggedIn, user, token, onRequestLogin }) {
       value: directors.join(', '),
     },
     runtime && { label: 'Runtime', value: runtime },
-    item.genres.length > 0 && {
-      label: item.genres.length > 1 ? 'Genres' : 'Genre',
-      value: item.genres.join(', '),
-    },
+    genreFact(item.genres),
   ].filter(Boolean)
 
   return (
-    <>
-      <header className="detail__header">
-        <MediaImage
-          className="detail__poster"
-          path={item.posterPath}
-          size="w500"
-          alt={`${item.title} poster`}
-          empty="No poster"
-        />
-        <div className="detail__intro">
-          <h1 className="detail__title">{item.title}</h1>
-          {item.tagline && <p className="detail__tagline">{item.tagline}</p>}
-          <Facts facts={facts} />
-          <div className="detail__actions">
-            <Rating rating={item.rating} voteCount={item.voteCount} />
-            <div className="detail__cta">
-              <WatchlistButton
-                item={item}
-                user={user}
-                isLoggedIn={isLoggedIn}
-                onRequestLogin={onRequestLogin}
-              />
-              {item.trailerUrl ? (
-                <a className="detail__trailer" href={item.trailerUrl} target="_blank" rel="noreferrer">
-                  Watch Trailer
-                </a>
-              ) : (
-                <span className="detail__trailer detail__trailer--disabled">No trailer yet</span>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <Section title="Storyline">
-        <p className="detail__text">{item.overview || 'No synopsis available yet.'}</p>
-      </Section>
-      <Cast people={item.cast} onOpen={onOpen} />
-      <WhereToWatch title={item.title} watchByRegion={item.watch} />
-      <Reviews
-        item={item}
-        isLoggedIn={isLoggedIn}
-        user={user}
-        token={token}
-        onRequestLogin={onRequestLogin}
-      />
-      <Related title="Similar movies" items={item.similar} onOpen={onOpen} />
-    </>
+    <TitleHero
+      {...props}
+      facts={facts}
+      relatedTitle="Similar movies"
+      intro={item.tagline ? <p className="detail__tagline">{item.tagline}</p> : null}
+      extra={<Cast people={item.cast} onOpen={onOpen} />}
+    />
   )
 }
 

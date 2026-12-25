@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Button from './Button.jsx'
 import { createAccount, login } from '../API/novi.js'
+import { useEscape } from '../hooks/useEscape.js'
 import visibilityIcon from '../assets/visibility_opsz24.svg'
 import visibilityOffIcon from '../assets/visibility_off_opsz24.svg'
 import './AuthModal.css'
@@ -86,18 +87,14 @@ function AuthModal({ open, onClose, onAuthenticated }) {
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    function onKeyDown(event) {
-      if (event.key === 'Escape') onClose()
-    }
-
-    window.addEventListener('keydown', onKeyDown)
     window.setTimeout(() => firstFieldRef.current?.focus(), 0)
 
     return () => {
       document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKeyDown)
     }
-  }, [open, mode, onClose])
+  }, [open, mode])
+
+  useEscape(onClose, open)
 
   useEffect(() => {
     if (!open) {
