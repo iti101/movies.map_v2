@@ -1,13 +1,14 @@
 import { formatDate } from '../../lib/format.js'
 import { Facts, Related, Section } from './bits.jsx'
+import { fact } from './facts.js'
 import MediaImage from '../../components/MediaImage.jsx'
 
 export default function PersonView({ person, onOpen }) {
   const facts = [
-    person.birthday && { label: 'Born', value: formatDate(person.birthday) },
-    person.deathday && { label: 'Died', value: formatDate(person.deathday) },
-    person.placeOfBirth && { label: 'Place of birth', value: person.placeOfBirth },
-  ].filter(Boolean)
+    fact('Born', person.birthday && formatDate(person.birthday)),
+    fact('Died', person.deathday && formatDate(person.deathday)),
+    fact('Place of birth', person.placeOfBirth),
+  ]
 
   return (
     <>

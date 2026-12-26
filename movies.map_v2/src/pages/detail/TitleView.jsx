@@ -1,6 +1,7 @@
 import { formatDate, formatRuntime } from '../../lib/format.js'
 import { uniquePeople } from '../../lib/list.js'
 import { Cast, Facts, Rating, Related, Section, TrailerLink } from './bits.jsx'
+import { fact, namesFact } from './facts.js'
 import MediaImage from '../../components/MediaImage.jsx'
 import Reviews from './Reviews.jsx'
 import SeasonEpisodes from './SeasonEpisodes.jsx'
@@ -8,33 +9,20 @@ import WatchlistButton from './WatchlistButton.jsx'
 import WhereToWatch from './WhereToWatch.jsx'
 
 function movieFacts(item) {
-  const date = formatDate(item.releaseDate)
-  const directors = item.directors ?? []
-  const runtime = formatRuntime(item.runtime)
   return [
-    date && { label: 'Release date', value: date },
-    directors.length > 0 && {
-      label: directors.length > 1 ? 'Directors' : 'Director',
-      value: directors.join(', '),
-    },
-    runtime && { label: 'Runtime', value: runtime },
-    item.genres.length > 0 && {
-      label: item.genres.length > 1 ? 'Genres' : 'Genre',
-      value: item.genres.join(', '),
-    },
-  ].filter(Boolean)
+    fact('Release date', formatDate(item.releaseDate)),
+    namesFact(item.directors, 'Director'),
+    fact('Runtime', formatRuntime(item.runtime)),
+    namesFact(item.genres, 'Genre'),
+  ]
 }
 
 function tvFacts(item) {
-  const date = formatDate(item.firstAirDate)
   return [
-    date && { label: 'First aired', value: date },
-    item.genres.length > 0 && {
-      label: item.genres.length > 1 ? 'Genres' : 'Genre',
-      value: item.genres.join(', '),
-    },
-    item.createdBy.length > 0 && { label: 'Created by', value: item.createdBy.join(', ') },
-  ].filter(Boolean)
+    fact('First aired', formatDate(item.firstAirDate)),
+    namesFact(item.genres, 'Genre'),
+    fact('Created by', item.createdBy?.length ? item.createdBy.join(', ') : null),
+  ]
 }
 
 export default function TitleView({ item, onOpen, isLoggedIn, user, token, onRequestLogin }) {

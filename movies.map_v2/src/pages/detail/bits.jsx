@@ -2,13 +2,14 @@ import MovieCard from '../../components/MovieCard.jsx'
 import MediaImage from '../../components/MediaImage.jsx'
 
 export function Facts({ facts }) {
-  if (!facts.length) return null
+  const rows = facts.filter(Boolean)
+  if (!rows.length) return null
   return (
     <dl className="detail__facts">
-      {facts.map((fact) => (
-        <div key={fact.label} className="detail__fact">
-          <dt>{fact.label}</dt>
-          <dd>{fact.value}</dd>
+      {rows.map((row) => (
+        <div key={row.label} className="detail__fact">
+          <dt>{row.label}</dt>
+          <dd>{row.value}</dd>
         </div>
       ))}
     </dl>
