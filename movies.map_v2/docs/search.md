@@ -1,6 +1,6 @@
 # TMDB search
 
-How the Search section and “See all” overlay talk to TMDB. Implementation: `src/API/tmdb.js`, `src/pages/SearchSection.jsx`, `src/pages/SearchResultsPage.jsx`.
+How the Search section and “See all” overlay talk to TMDB. Implementation: `src/API/tmdb/search.js` (via `src/API/tmdb.js`), `src/pages/SearchSection.jsx`, `src/pages/SearchResultsPage.jsx`.
 
 ## In plain English
 
@@ -39,7 +39,7 @@ Normalized item shape used by `SearchCard`:
 { id, mediaType, title, year, imagePath, genreIds }
 ```
 
-Posters use `https://image.tmdb.org/t/p/w185` plus `imagePath`. Missing images render a “No poster” placeholder. People use `profile_path` and have `year: null` and empty `genreIds`.
+Posters use `https://image.tmdb.org/t/p/w342` plus `imagePath`. Missing images render a “No poster” placeholder. People use `profile_path` and have `year: null` and empty `genreIds`.
 
 ## Filters
 
@@ -49,7 +49,7 @@ Default type in the UI is **Movies** (`type: 'movie'`), not All.
 | --- | --- | --- |
 | All / Movies / TV / People | `all`, `movie`, `tv`, `person` | Changing type clears the selected genre. |
 | Release date | 4-digit `YYYY` only (`isValidYear`) | Digits are stripped and capped at 4 characters. Turning the chip off clears the year. |
-| Genre | TMDB `{ id, name }` | Loaded from `/3/genre/movie/list` or `/tv/list`. `all` uses the **movie** genre list. Turning the chip off clears the selection. |
+| Genre | TMDB `{ id, name }` | Loaded from `/3/genre/movie/list` or `/tv/list`. `all` merges movie + TV lists (unique by id). Turning the chip off clears the selection. |
 
 **People** (`type === 'person'`) disables year and genre. `discoverTmdb` for `person` returns `{ items: [], totalPages: 0 }` — people only appear when there is a search query.
 
@@ -94,7 +94,7 @@ TMDB does not accept the same params on every endpoint, so some filters are serv
 | `loading` | “Searching…”; submit button disabled |
 | `success` | Grid + See all |
 | `empty` | “No results found for …” |
-| `error` | `err.message` from `tmdb.js` |
+| `error` | `err.message` from the TMDB client |
 
 Empty submit (no query and no valid year) resets to `idle` rather than erroring.
 

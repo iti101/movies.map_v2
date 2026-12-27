@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Button from '../components/Button.jsx'
 import ChipRow from '../components/ChipRow.jsx'
 import ResultGrid from '../components/ResultGrid.jsx'
@@ -31,6 +31,7 @@ function SearchSection({ onSeeAll, onSelect }) {
   const [error, setError] = useState('')
   const [searchedQuery, setSearchedQuery] = useState('')
   const [suggestion, setSuggestion] = useState('')
+  const searchId = useRef(0)
 
   const filtersDisabled = type === 'person'
   const hasResults = status === 'success' && results.length > 0
@@ -39,6 +40,7 @@ function SearchSection({ onSeeAll, onSelect }) {
 
   async function runSearch(nextQuery = query) {
     const trimmed = nextQuery.trim()
+    const id = ++searchId.current
     // Empty query and no YYYY: clear the grid instead of calling TMDB.
     if (!trimmed && !yearFilter) {
       setStatus('idle')
@@ -61,15 +63,24 @@ function SearchSection({ onSeeAll, onSelect }) {
         year: yearFilter,
         genre: selectedGenre,
       })
+      if (id !== searchId.current) return
       const filtered = applySearchFilters(items, {
         type,
         year: yearFilter,
         genre: selectedGenre,
       })
       setResults(filtered)
-      setSuggestion((await getSearchSuggestion({ query: trimmed, type, year: yearFilter, items })) ?? '')
       setStatus(filtered.length === 0 ? 'empty' : 'success')
+      const nextSuggestion = await getSearchSuggestion({
+        query: trimmed,
+        type,
+        year: yearFilter,
+        items,
+      })
+      if (id !== searchId.current) return
+      setSuggestion(nextSuggestion ?? '')
     } catch (err) {
+      if (id !== searchId.current) return
       setResults([])
       setSuggestion('')
       setStatus('error')

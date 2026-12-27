@@ -43,7 +43,7 @@ Vite listens on **port 5175** and will pick the next free port if 5175 is busy (
 
 `.env.local` is gitignored via `*.local`. Do not commit a real key.
 
-Without the key, `src/API/tmdb.js` throws:
+Without the key, `src/API/tmdb/client.js` throws:
 
 > Missing TMDB API key. Add `VITE_TMDB_API_KEY` to `.env.local` and restart the dev server.
 
@@ -71,7 +71,7 @@ App
 | Overlay title / kicker / lede | `OverlayHeader` in `src/components/OverlayPage.jsx` |
 | Posters / placeholders | `src/components/MediaImage.jsx` |
 | Centered modal shell | `src/components/Dialog.jsx` |
-| TMDB HTTP + filters | `src/API/tmdb.js` |
+| TMDB HTTP + filters | `src/API/tmdb.js` barrel → `tmdb/client`, `search`, `details`, `watch` |
 | First-page search UI | `src/pages/SearchSection.jsx` |
 | Multi-page results overlay | `src/pages/SearchResultsPage.jsx` |
 | Randomizer wizard + roll | `src/pages/Randomizer.jsx`, `src/pages/randomizer/` |
