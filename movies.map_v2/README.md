@@ -72,6 +72,7 @@ App
 | Posters / placeholders | `src/components/MediaImage.jsx` |
 | Centered modal shell | `src/components/Dialog.jsx` |
 | TMDB HTTP + filters | `src/API/tmdb.js` barrel → `tmdb/client`, `search`, `details`, `watch` |
+| Novi HTTP + session | `src/API/novi.js` barrel → `novi/client`, `session`, `reviews` |
 | First-page search UI | `src/pages/SearchSection.jsx` |
 | Multi-page results overlay | `src/pages/SearchResultsPage.jsx` |
 | Randomizer wizard + roll | `src/pages/Randomizer.jsx`, `src/pages/randomizer/` |
