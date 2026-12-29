@@ -1,0 +1,10 @@
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.chip-row--narrow {
+  max-width: 36rem;
+}

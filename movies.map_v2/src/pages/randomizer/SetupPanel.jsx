@@ -39,7 +39,7 @@ export default function SetupPanel({
       <div className="randomizer__choices">
         {step.id === 'type' && (
           <ChipRow
-            className="randomizer__chips"
+            narrow
             items={TYPE_OPTIONS}
             isActive={(option) => type === option.id}
             onSelect={(option) => onType(option.id)}
@@ -48,7 +48,7 @@ export default function SetupPanel({
 
         {(step.id === 'want' || step.id === 'avoid') && (
           <ChipRow
-            className="randomizer__genre-row"
+            narrow
             items={genres}
             isActive={(genre) =>
               (step.id === 'want' ? activeWant : activeAvoid).some(

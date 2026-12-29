@@ -170,12 +170,11 @@ function SearchSection({ onSeeAll, onSelect }) {
           </Button>
         </div>
 
-        <div className="search-chips">
-          <ChipRow
-            items={TYPE_OPTIONS}
-            isActive={(option) => type === option.id}
-            onSelect={(option) => selectType(option.id)}
-          />
+        <ChipRow
+          items={TYPE_OPTIONS}
+          isActive={(option) => type === option.id}
+          onSelect={(option) => selectType(option.id)}
+        >
           <Button
             active={releaseDateOn}
             onClick={toggleReleaseDate}
@@ -190,7 +189,7 @@ function SearchSection({ onSeeAll, onSelect }) {
           >
             Genre
           </Button>
-        </div>
+        </ChipRow>
 
         {releaseDateOn && (
           <input
@@ -206,7 +205,6 @@ function SearchSection({ onSeeAll, onSelect }) {
 
         {genreOn && (
           <ChipRow
-            className="search-genres"
             items={genres}
             isActive={(genre) => selectedGenre?.id === genre.id}
             onSelect={(genre) =>
