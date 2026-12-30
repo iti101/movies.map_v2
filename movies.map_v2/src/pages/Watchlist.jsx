@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import MovieCard from '../components/MovieCard.jsx'
 import OverlayPage, { OverlayHeader } from '../components/OverlayPage.jsx'
+import ResultGrid from '../components/ResultGrid.jsx'
 import Select from '../components/Select.jsx'
 import WatchlistModal from '../components/WatchlistModal.jsx'
 import { useWatchlist } from '../context/watchlist-context.js'
@@ -115,25 +115,24 @@ function Watchlist({ onBack, onSelect, onFindTitle }) {
               and tap Add to watchlist.
             </p>
           ) : (
-            <ul className="watchlist__grid">
-              {activeList.items.map((item) => (
-                <MovieCard
-                  key={`${item.mediaType}-${item.id}`}
-                  className="watchlist__tile"
-                  item={item}
-                  onSelect={onSelect}
+            <ResultGrid
+              items={activeList.items}
+              onSelect={onSelect}
+              cards
+              roomy
+              itemClassName="watchlist__tile"
+            >
+              {(item) => (
+                <button
+                  type="button"
+                  className="watchlist__remove"
+                  aria-label={`Remove ${item.title} from ${activeList.name}`}
+                  onClick={() => removeItem(activeList.id, item)}
                 >
-                  <button
-                    type="button"
-                    className="watchlist__remove"
-                    aria-label={`Remove ${item.title} from ${activeList.name}`}
-                    onClick={() => removeItem(activeList.id, item)}
-                  >
-                    ×
-                  </button>
-                </MovieCard>
-              ))}
-            </ul>
+                  ×
+                </button>
+              )}
+            </ResultGrid>
           )}
         </section>
       )}

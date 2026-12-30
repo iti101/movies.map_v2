@@ -1,5 +1,5 @@
-import MovieCard from '../../components/MovieCard.jsx'
 import MediaImage from '../../components/MediaImage.jsx'
+import ResultGrid from '../../components/ResultGrid.jsx'
 
 export function Facts({ facts }) {
   const rows = facts.filter(Boolean)
@@ -89,11 +89,7 @@ export function Related({ title, items, onOpen, rows = false }) {
   if (!items?.length) return null
   return (
     <Section title={title}>
-      <ul className={rows ? 'detail__grid detail__grid--rows' : 'detail__grid'}>
-        {items.map((item) => (
-          <MovieCard key={`${item.mediaType}-${item.id}`} item={item} onSelect={onOpen} />
-        ))}
-      </ul>
+      <ResultGrid items={items} onSelect={onOpen} cards rows={rows} />
     </Section>
   )
 }
