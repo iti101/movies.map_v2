@@ -1,6 +1,7 @@
 import { formatDate, formatRuntime } from '../../lib/format.js'
 import { uniquePeople } from '../../lib/list.js'
 import { Cast, Facts, Rating, Related, Section, TrailerLink } from './bits.jsx'
+import { synopsis } from './copy.js'
 import { fact, namesFact } from './facts.js'
 import MediaImage from '../../components/MediaImage.jsx'
 import Reviews from './Reviews.jsx'
@@ -60,7 +61,7 @@ export default function TitleView({ item, onOpen, isLoggedIn, user, token, onReq
       </header>
 
       <Section title="Storyline">
-        <p className="detail__text">{item.overview || 'No synopsis available yet.'}</p>
+        <p className="detail__text">{synopsis(item.overview)}</p>
       </Section>
       <Cast people={people} onOpen={onOpen} />
       {isTv && <SeasonEpisodes showId={item.id} seasons={item.seasons ?? []} />}

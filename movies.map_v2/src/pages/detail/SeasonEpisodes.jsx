@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { getTvSeason } from '../../API/tmdb.js'
 import { formatDate, formatRuntime } from '../../lib/format.js'
 import { LabeledSelect, Section } from './bits.jsx'
+import { synopsis } from './copy.js'
 
 function defaultSeasonNumber(seasons) {
   if (!seasons.length) return null
@@ -106,7 +107,7 @@ export default function SeasonEpisodes({ showId, seasons }) {
                 </button>
                 {isOpen && (
                   <p className="detail__episode-overview">
-                    {episode.overview || 'No synopsis available yet.'}
+                    {synopsis(episode.overview)}
                   </p>
                 )}
               </li>

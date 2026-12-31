@@ -1,5 +1,6 @@
 import { formatDate } from '../../lib/format.js'
 import { Facts, Related, Section } from './bits.jsx'
+import { biography } from './copy.js'
 import { fact } from './facts.js'
 import MediaImage from '../../components/MediaImage.jsx'
 
@@ -28,7 +29,7 @@ export default function PersonView({ person, onOpen }) {
 
       <Section title="Biography">
         <p className="detail__text detail__text--bio">
-          {person.biography || 'No biography available yet.'}
+          {biography(person.biography)}
         </p>
       </Section>
       <Related title="Known for" items={person.knownFor} onOpen={onOpen} />
