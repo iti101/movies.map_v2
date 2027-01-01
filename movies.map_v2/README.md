@@ -77,6 +77,7 @@ App
 | Multi-page results overlay | `src/pages/SearchResultsPage.jsx` |
 | Randomizer wizard + roll | `src/pages/Randomizer.jsx`, `src/pages/randomizer/` |
 | Shared buttons | `src/components/Button.jsx` |
+| Movie / TV / People chips | `src/lib/mediaTypes.js` |
 | Smooth scroll helper | `src/scrollToSection.js` |
 
 ### Snap layout

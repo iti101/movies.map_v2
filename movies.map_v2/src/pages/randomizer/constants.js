@@ -1,8 +1,6 @@
-export const TYPE_OPTIONS = [
-  { id: 'movie', label: 'Movies' },
-  { id: 'tv', label: 'TV' },
-  { id: 'all', label: 'All' },
-]
+import { DISCOVER_TYPE_OPTIONS, mediaTypeLabel } from '../../lib/mediaTypes.js'
+
+export const TYPE_OPTIONS = DISCOVER_TYPE_OPTIONS
 
 export const STEPS = [
   {
@@ -52,6 +50,4 @@ export function namesList(list, empty = 'Any') {
   return list.map((entry) => entry.name).join(', ')
 }
 
-export function typeLabel(type) {
-  return TYPE_OPTIONS.find((option) => option.id === type)?.label ?? 'Movies'
-}
+export { mediaTypeLabel as typeLabel }

@@ -5,15 +5,9 @@ import ResultGrid from '../components/ResultGrid.jsx'
 import SearchStatus from '../components/SearchStatus.jsx'
 import { applySearchFilters, fetchTmdbPage, getSearchLabel, getSearchSuggestion, isValidYear } from '../API/tmdb.js'
 import { useGenres } from '../hooks/useGenres.js'
+import { SEARCH_TYPE_OPTIONS } from '../lib/mediaTypes.js'
 import searchIcon from '../assets/search_opsz24.svg'
 import './SearchSection.css'
-
-const TYPE_OPTIONS = [
-  { id: 'all', label: 'All' },
-  { id: 'movie', label: 'Movies' },
-  { id: 'tv', label: 'TV' },
-  { id: 'person', label: 'People' },
-]
 
 /**
  * Search snap-page: one TMDB page of posters plus chips.
@@ -171,7 +165,7 @@ function SearchSection({ onSeeAll, onSelect }) {
         </div>
 
         <ChipRow
-          items={TYPE_OPTIONS}
+          items={SEARCH_TYPE_OPTIONS}
           isActive={(option) => type === option.id}
           onSelect={(option) => selectType(option.id)}
         >
