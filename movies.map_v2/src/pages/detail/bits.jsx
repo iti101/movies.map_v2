@@ -1,6 +1,26 @@
 import MediaImage from '../../components/MediaImage.jsx'
 import ResultGrid from '../../components/ResultGrid.jsx'
 
+export function DetailHero({ path, alt, empty, title, tagline, facts, children }) {
+  return (
+    <header className="detail__header">
+      <MediaImage
+        className="detail__poster"
+        path={path}
+        size="w500"
+        alt={alt}
+        empty={empty}
+      />
+      <div className="detail__intro">
+        <h1 className="detail__title">{title}</h1>
+        {tagline && <p className="detail__tagline">{tagline}</p>}
+        <Facts facts={facts} />
+        {children}
+      </div>
+    </header>
+  )
+}
+
 export function Facts({ facts }) {
   const rows = facts.filter(Boolean)
   if (!rows.length) return null

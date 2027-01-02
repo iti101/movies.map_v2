@@ -31,17 +31,18 @@ function wait(ms, signal) {
  * Home intro: types “movie / show / episode”, then the logo, then Get Started.
  * Skips the typing show when the OS asks for reduced motion.
  */
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 function Typewriter() {
+  const reduceMotion = prefersReducedMotion()
   const [text, setText] = useState('')
-  const [phase, setPhase] = useState('typing')
-  const [showCta, setShowCta] = useState(false)
+  const [phase, setPhase] = useState(reduceMotion ? 'brand' : 'typing')
+  const [showCta, setShowCta] = useState(reduceMotion)
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setPhase('brand')
-      setShowCta(true)
-      return
-    }
+    if (reduceMotion) return undefined
 
     const ac = new AbortController()
     const { signal } = ac
@@ -96,7 +97,7 @@ function Typewriter() {
     })()
 
     return () => ac.abort()
-  }, [])
+  }, [reduceMotion])
 
   return (
     <div className="intro" aria-label="Movies.map">

@@ -1,8 +1,11 @@
 import { useEffect, useId, useState } from 'react'
 import { getTvSeason } from '../../API/tmdb.js'
+import { useLoad } from '../../hooks/useLoad.js'
 import { formatDate, formatRuntime } from '../../lib/format.js'
 import { LabeledSelect, Section } from './bits.jsx'
 import { synopsis } from './copy.js'
+
+const EMPTY_EPISODES = []
 
 function defaultSeasonNumber(seasons) {
   if (!seasons.length) return null
@@ -12,40 +15,13 @@ function defaultSeasonNumber(seasons) {
 export default function SeasonEpisodes({ showId, seasons }) {
   const selectId = useId()
   const [seasonNumber, setSeasonNumber] = useState(() => defaultSeasonNumber(seasons))
-  const [episodes, setEpisodes] = useState([])
   const [openEpisodeId, setOpenEpisodeId] = useState(null)
-  const [status, setStatus] = useState('loading')
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (seasonNumber == null) {
-      setEpisodes([])
-      setStatus('idle')
-      return undefined
-    }
-
-    let cancelled = false
-    setStatus('loading')
-    setError('')
-    setOpenEpisodeId(null)
-
-    getTvSeason(showId, seasonNumber)
-      .then((list) => {
-        if (cancelled) return
-        setEpisodes(list)
-        setStatus('success')
-      })
-      .catch((err) => {
-        if (cancelled) return
-        setEpisodes([])
-        setStatus('error')
-        setError(err.message || 'Could not load episodes.')
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [showId, seasonNumber])
+  const { data: episodes, status, error } = useLoad(
+    () => getTvSeason(showId, seasonNumber),
+    [showId, seasonNumber],
+    { enabled: seasonNumber != null, empty: EMPTY_EPISODES },
+  )
+  const episodeList = episodes ?? EMPTY_EPISODES
 
   useEffect(() => {
     if (openEpisodeId == null) return undefined
@@ -66,7 +42,10 @@ export default function SeasonEpisodes({ showId, seasons }) {
           id={selectId}
           label="Season"
           value={seasonNumber ?? ''}
-          onChange={(event) => setSeasonNumber(Number(event.target.value))}
+          onChange={(event) => {
+            setSeasonNumber(Number(event.target.value))
+            setOpenEpisodeId(null)
+          }}
         >
           {seasons.map((season) => (
             <option key={season.number} value={season.number}>
@@ -79,12 +58,12 @@ export default function SeasonEpisodes({ showId, seasons }) {
     >
       {status === 'loading' && <p className="detail__text">Loading episodes…</p>}
       {status === 'error' && <p className="detail__status detail__status--error">{error}</p>}
-      {status === 'success' && episodes.length === 0 && (
+      {status === 'success' && episodeList.length === 0 && (
         <p className="detail__text">No episodes listed for this season.</p>
       )}
-      {status === 'success' && episodes.length > 0 && (
+      {status === 'success' && episodeList.length > 0 && (
         <ol className="detail__episodes">
-          {episodes.map((episode) => {
+          {episodeList.map((episode) => {
             const aired = formatDate(episode.airDate)
             const runtime = formatRuntime(episode.runtime)
             const meta = [aired, runtime].filter(Boolean).join(' · ')

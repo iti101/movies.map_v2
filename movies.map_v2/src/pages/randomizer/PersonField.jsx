@@ -1,74 +1,52 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { searchPeople } from '../../API/tmdb.js'
+import { useLoad } from '../../hooks/useLoad.js'
+
+const EMPTY_MATCHES = []
 
 /** Debounced people search used on the Randomizer “Who” step. */
 export default function PersonField({ person, onChange }) {
   const personFieldId = useId()
   const personBoxRef = useRef(null)
   const [personQuery, setPersonQuery] = useState('')
-  const [personMatches, setPersonMatches] = useState([])
-  const [personStatus, setPersonStatus] = useState('idle')
-
-  useEffect(() => {
-    if (person) return undefined
-
-    const trimmed = personQuery.trim()
-    if (trimmed.length < 2) return undefined
-
-    let cancelled = false
-    const timer = window.setTimeout(() => {
-      searchPeople(trimmed)
-        .then((matches) => {
-          if (cancelled) return
-          setPersonMatches(matches)
-          setPersonStatus(matches.length ? 'ready' : 'empty')
-        })
-        .catch(() => {
-          if (cancelled) return
-          setPersonMatches([])
-          setPersonStatus('empty')
-        })
-    }, 280)
-
-    return () => {
-      cancelled = true
-      window.clearTimeout(timer)
-    }
-  }, [personQuery, person])
+  const [dismissed, setDismissed] = useState(false)
+  const trimmed = personQuery.trim()
+  const searching = !person && trimmed.length >= 2
+  const { data: personMatches, status: loadStatus } = useLoad(
+    () => searchPeople(trimmed),
+    [trimmed],
+    { enabled: searching, delay: 280, empty: EMPTY_MATCHES },
+  )
+  const matches = personMatches ?? EMPTY_MATCHES
+  const personStatus = !searching
+    ? 'idle'
+    : loadStatus === 'loading'
+      ? 'loading'
+      : matches.length
+        ? 'ready'
+        : 'empty'
 
   useEffect(() => {
     function onPointerDown(event) {
-      if (!personBoxRef.current?.contains(event.target)) {
-        setPersonMatches([])
-      }
+      if (!personBoxRef.current?.contains(event.target)) setDismissed(true)
     }
     window.addEventListener('pointerdown', onPointerDown)
     return () => window.removeEventListener('pointerdown', onPointerDown)
   }, [])
 
   function handleQueryChange(event) {
-    const next = event.target.value
-    setPersonQuery(next)
-    if (next.trim().length < 2) {
-      setPersonMatches([])
-      setPersonStatus('idle')
-    } else {
-      setPersonStatus('loading')
-    }
+    setPersonQuery(event.target.value)
+    setDismissed(false)
   }
 
   function selectPerson(match) {
     onChange(match)
     setPersonQuery(match.name)
-    setPersonMatches([])
-    setPersonStatus('idle')
   }
 
   function clearPerson() {
     onChange(null)
     setPersonQuery('')
-    setPersonMatches([])
-    setPersonStatus('idle')
   }
 
   return (
@@ -100,12 +78,12 @@ export default function PersonField({ person, onChange }) {
           {personStatus === 'loading' && (
             <p className="randomizer__person-hint">Searching…</p>
           )}
-          {personStatus === 'empty' && personQuery.trim().length >= 2 && (
+          {personStatus === 'empty' && (
             <p className="randomizer__person-hint">No people found.</p>
           )}
-          {personMatches.length > 0 && (
+          {!dismissed && matches.length > 0 && (
             <ul className="randomizer__person-matches" role="listbox">
-              {personMatches.map((match) => (
+              {matches.map((match) => (
                 <li key={match.id}>
                   <button
                     type="button"

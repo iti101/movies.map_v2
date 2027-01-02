@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import OverlayPage, { OverlayHeader } from '../components/OverlayPage.jsx'
 import ResultGrid from '../components/ResultGrid.jsx'
 import SearchStatus from '../components/SearchStatus.jsx'
 import { getSearchLabel, getSearchSuggestion, searchTmdbAll } from '../API/tmdb.js'
+import { useLoad } from '../hooks/useLoad.js'
 import './SearchResultsPage.css'
 
 /**
@@ -10,52 +11,42 @@ import './SearchResultsPage.css'
  * replaces it with up to 10 TMDB pages. If that deeper fetch fails, keep the seed.
  */
 function SearchResultsPage({ search, onBack, onSelect }) {
-  const [activeSearch, setActiveSearch] = useState(search)
+  const [source, setSource] = useState(search)
+  const [suggestionQuery, setSuggestionQuery] = useState(null)
+  if (search !== source) {
+    setSource(search)
+    setSuggestionQuery(null)
+  }
+  const activeSearch = suggestionQuery
+    ? { ...search, query: suggestionQuery, results: [] }
+    : search
   const seeded = activeSearch.results ?? []
-  const [results, setResults] = useState(seeded)
-  const [status, setStatus] = useState(seeded.length ? 'success' : 'loading')
-  const [error, setError] = useState('')
-  const [suggestion, setSuggestion] = useState('')
 
-  useEffect(() => {
-    setActiveSearch(search)
-  }, [search])
-
-  useEffect(() => {
-    let cancelled = false
-    const preseeded = activeSearch.results ?? []
-
-    setResults(preseeded)
-    setStatus(preseeded.length ? 'success' : 'loading')
-    setError('')
-    setSuggestion('')
-
-    searchTmdbAll({
-      query: activeSearch.query,
-      type: activeSearch.type,
-      year: activeSearch.year,
-      genre: activeSearch.genre,
-    })
-      .then(async (items) => {
-        if (cancelled) return
-        setResults(items)
-        setStatus(items.length === 0 ? 'empty' : 'success')
-        const nextSuggestion = await getSearchSuggestion({
+  const { data, status, error } = useLoad(
+    async () => {
+      const items = await searchTmdbAll({
+        query: activeSearch.query,
+        type: activeSearch.type,
+        year: activeSearch.year,
+        genre: activeSearch.genre,
+      })
+      const suggestion =
+        (await getSearchSuggestion({
           query: activeSearch.query,
           type: activeSearch.type,
           year: activeSearch.year,
           items,
-        })
-        if (!cancelled) setSuggestion(nextSuggestion ?? '')
-      })
-      .catch((err) => {
-        if (cancelled || preseeded.length) return
-        setStatus('error')
-        setError(err.message || 'Something went wrong.')
-      })
+        })) ?? ''
+      return { items, suggestion }
+    },
+    [activeSearch],
+    { empty: { items: seeded, suggestion: '' } },
+  )
 
-    return () => { cancelled = true }
-  }, [activeSearch])
+  const results = data?.items ?? seeded
+  const suggestion = data?.suggestion ?? ''
+  const displayStatus =
+    results.length && (status === 'loading' || status === 'error') ? 'success' : status
 
   const label = getSearchLabel(activeSearch)
   const count = results.length
@@ -74,13 +65,11 @@ function SearchResultsPage({ search, onBack, onSelect }) {
       <OverlayHeader size="hero" title="Results" lede={summary} />
 
       <SearchStatus
-        status={status}
+        status={displayStatus}
         error={error}
         label={label}
         suggestion={suggestion}
-        onAcceptSuggestion={(nextQuery) =>
-          setActiveSearch({ ...activeSearch, query: nextQuery, results: [] })
-        }
+        onAcceptSuggestion={setSuggestionQuery}
       />
 
       {count > 0 && (

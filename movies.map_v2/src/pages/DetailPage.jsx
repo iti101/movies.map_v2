@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { getImageUrl, getMovieDetails, getPersonDetails, getTvDetails } from '../API/tmdb.js'
 import OverlayPage from '../components/OverlayPage.jsx'
+import { useLoad } from '../hooks/useLoad.js'
 import PersonView from './detail/PersonView.jsx'
 import TitleView from './detail/TitleView.jsx'
 import './DetailPage.css'
@@ -12,41 +13,16 @@ const LOADERS = {
 }
 
 function DetailPage({ mediaType, id, onBack, onOpen, isLoggedIn, user, token, onRequestLogin }) {
-  const [item, setItem] = useState(null)
-  const [status, setStatus] = useState('loading')
-  const [error, setError] = useState('')
+  const pageRef = useRef(null)
+  const load = LOADERS[mediaType]
+  const { data: item, status, error } = useLoad(
+    () => load(id),
+    [mediaType, id],
+    { enabled: Boolean(load), reset: true },
+  )
 
   useEffect(() => {
-    const scroller = document.querySelector('.detail')
-    scroller?.scrollTo(0, 0)
-
-    const load = LOADERS[mediaType]
-    if (!load) {
-      setStatus('error')
-      setError('Unknown title type.')
-      return undefined
-    }
-
-    let cancelled = false
-    setStatus('loading')
-    setItem(null)
-    setError('')
-
-    load(id)
-      .then((data) => {
-        if (cancelled) return
-        setItem(data)
-        setStatus('success')
-      })
-      .catch((err) => {
-        if (cancelled) return
-        setStatus('error')
-        setError(err.message || 'Could not load this page.')
-      })
-
-    return () => {
-      cancelled = true
-    }
+    pageRef.current?.scrollTo(0, 0)
   }, [mediaType, id])
 
   const backdropUrl = getImageUrl(item?.backdropPath, 'w1280')
@@ -54,6 +30,7 @@ function DetailPage({ mediaType, id, onBack, onOpen, isLoggedIn, user, token, on
 
   return (
     <OverlayPage
+      ref={pageRef}
       className="detail"
       contentClass="detail__content"
       onBack={onBack}
@@ -67,6 +44,7 @@ function DetailPage({ mediaType, id, onBack, onOpen, isLoggedIn, user, token, on
         ) : null
       }
     >
+      {!load && <p className="detail__status detail__status--error">Unknown title type.</p>}
       {status === 'loading' && <p className="detail__status">Loading…</p>}
       {status === 'error' && <p className="detail__status detail__status--error">{error}</p>}
       {item && mediaType === 'person' && <PersonView person={item} onOpen={onOpen} />}

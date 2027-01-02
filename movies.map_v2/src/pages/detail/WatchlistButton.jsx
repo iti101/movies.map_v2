@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Button from '../../components/Button.jsx'
 import { useWatchlist } from '../../context/watchlist-context.js'
 
 export default function WatchlistButton({ item, user, isLoggedIn, onRequestLogin }) {
   const { addItem, hasItem } = useWatchlist()
   const [note, setNote] = useState('')
+  const [noteItemId, setNoteItemId] = useState(item.id)
   const saved = isLoggedIn && hasItem(item)
 
-  useEffect(() => {
+  if (item.id !== noteItemId) {
+    setNoteItemId(item.id)
     setNote('')
-  }, [item.id])
+  }
 
   function handleClick() {
     if (!isLoggedIn || user?.id == null) {

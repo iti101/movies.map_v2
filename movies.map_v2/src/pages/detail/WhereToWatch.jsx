@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import {
   getFallbackWatchRegions,
   getSavedWatchRegion,
@@ -7,23 +7,15 @@ import {
   saveWatchRegion,
   watchRegionName,
 } from '../../API/tmdb.js'
+import { useLoad } from '../../hooks/useLoad.js'
 import { LabeledSelect, Section } from './bits.jsx'
 import MediaImage from '../../components/MediaImage.jsx'
 
 export default function WhereToWatch({ title, watchByRegion }) {
   const labelId = useId()
   const [region, setRegion] = useState(getSavedWatchRegion)
-  const [regions, setRegions] = useState(getFallbackWatchRegions)
-
-  useEffect(() => {
-    let cancelled = false
-    getWatchRegions().then((options) => {
-      if (!cancelled) setRegions(options)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const { data: loadedRegions } = useLoad(getWatchRegions, [])
+  const regions = loadedRegions ?? getFallbackWatchRegions()
 
   const options = regions.some((option) => option.code === region)
     ? regions

@@ -1,8 +1,7 @@
 import { formatDate } from '../../lib/format.js'
-import { Facts, Related, Section } from './bits.jsx'
+import { DetailHero, Related, Section } from './bits.jsx'
 import { biography } from './copy.js'
 import { fact } from './facts.js'
-import MediaImage from '../../components/MediaImage.jsx'
 
 export default function PersonView({ person, onOpen }) {
   const facts = [
@@ -13,19 +12,13 @@ export default function PersonView({ person, onOpen }) {
 
   return (
     <>
-      <header className="detail__header">
-        <MediaImage
-          className="detail__poster"
-          path={person.profilePath}
-          size="w500"
-          alt={person.name}
-          empty="No photo"
-        />
-        <div className="detail__intro">
-          <h1 className="detail__title">{person.name}</h1>
-          <Facts facts={facts} />
-        </div>
-      </header>
+      <DetailHero
+        path={person.profilePath}
+        alt={person.name}
+        empty="No photo"
+        title={person.name}
+        facts={facts}
+      />
 
       <Section title="Biography">
         <p className="detail__text detail__text--bio">

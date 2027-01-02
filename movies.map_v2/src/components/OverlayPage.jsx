@@ -1,3 +1,4 @@
+import { forwardRef } from 'react'
 import Button from './Button.jsx'
 import './OverlayPage.css'
 
@@ -32,16 +33,19 @@ export function OverlayHeader({ kicker, title, lede, extra, size = 'default' }) 
  * Full-screen overlay shared by results, detail, and watchlist.
  * `before` sits behind the inner column (detail backdrop).
  */
-export default function OverlayPage({
-  as: Tag = 'article',
-  className,
-  contentClass,
-  onBack,
-  before,
-  children,
-}) {
+const OverlayPage = forwardRef(function OverlayPage(
+  {
+    as: Tag = 'article',
+    className,
+    contentClass,
+    onBack,
+    before,
+    children,
+  },
+  ref,
+) {
   return (
-    <Tag className={classes('overlay-page', className)}>
+    <Tag ref={ref} className={classes('overlay-page', className)}>
       {before}
       <div className={classes('overlay-page__content', contentClass)}>
         <Button className="overlay-page__back" onClick={onBack}>
@@ -51,4 +55,6 @@ export default function OverlayPage({
       </div>
     </Tag>
   )
-}
+})
+
+export default OverlayPage

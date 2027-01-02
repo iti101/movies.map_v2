@@ -1,37 +1,31 @@
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { createReview, getReviewsForMedia } from '../../API/novi.js'
 import Button from '../../components/Button.jsx'
 import StarRating from '../../components/StarRating.jsx'
+import { useLoad } from '../../hooks/useLoad.js'
 import { formatDate } from '../../lib/format.js'
 import { Section } from './bits.jsx'
+
+const EMPTY_REVIEWS = []
 
 export default function Reviews({ item, isLoggedIn, user, token, onRequestLogin }) {
   const fieldId = useId()
   const [open, setOpen] = useState(false)
   const [rating, setRating] = useState(0)
   const [text, setText] = useState('')
-  const [reviews, setReviews] = useState([])
-  const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    getReviewsForMedia(item.mediaType, item.id, token)
-      .then((list) => {
-        if (!cancelled) setReviews(list)
-      })
-      .catch(() => {
-        if (!cancelled) setReviews([])
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [item.id, item.mediaType, token])
+  const {
+    data: reviews,
+    status: loadStatus,
+    setData: setReviews,
+  } = useLoad(
+    () => getReviewsForMedia(item.mediaType, item.id, token),
+    [item.id, item.mediaType, token],
+    { empty: EMPTY_REVIEWS },
+  )
+  const loading = loadStatus === 'loading'
+  const reviewList = reviews ?? EMPTY_REVIEWS
 
   function handleWrite() {
     if (!isLoggedIn || user?.id == null) {
@@ -108,11 +102,11 @@ export default function Reviews({ item, isLoggedIn, user, token, onRequestLogin 
 
       {loading ? (
         <p className="detail__text">Loading reviews…</p>
-      ) : reviews.length === 0 ? (
+      ) : reviewList.length === 0 ? (
         <p className="detail__text">No reviews yet.</p>
       ) : (
         <ul className="detail__reviews">
-          {reviews.map((review) => {
+          {reviewList.map((review) => {
             const isOwn = user?.id != null && Number(review.userId) === Number(user.id)
             const author = isOwn && user.username ? user.username : 'Member'
             const when = review.createdAt ? formatDate(review.createdAt) : null
